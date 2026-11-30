@@ -5,6 +5,8 @@ frontend/venv/
 frontend/__pycache__/
 frontend/*.pyc
 frontend/.env
+__pycache__/
+*.pyc
 
 # ==========================================
 # BACKEND (Golang)
