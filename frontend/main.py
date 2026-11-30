@@ -1,7 +1,6 @@
 import flet as ft
 from src.utils.theme import APP_THEME
 from src.components.sidebar import ModernSidebar
-# IMPORT VIEWS DARI FOLDER BARU
 from src.views.home_view import HomeView
 from src.views.task_view import TaskView
 
@@ -32,12 +31,15 @@ def main(page: ft.Page):
 
     def on_menu_click(index):
         if index == 0:
-            content_area.content = HomeView() # Panggil Class-nya
+            content_area.content = HomeView()
         elif index == 1:
-            content_area.content = TaskView() # Panggil Class-nya
+            content_area.content = TaskView()
         page.update()
 
-    sidebar = ModernSidebar(on_change_page=on_menu_click)
+    def on_exit_click():
+        page.window.close()
+
+    sidebar = ModernSidebar(on_change_page=on_menu_click, on_exit_app=on_exit_click)
     
     # Set halaman awal
     content_area.content = HomeView()
