@@ -1,37 +1,58 @@
 import flet as ft
-from src.components.sidebar import Sidebar
+from src.utils.theme import APP_THEME
+from src.components.sidebar import ModernSidebar
+# IMPORT VIEWS DARI FOLDER BARU
 from src.views.home_view import HomeView
 from src.views.task_view import TaskView
 
 def main(page: ft.Page):
-    page.title = "Todoin App - Desktop"
+    page.title = "Todoin App"
     page.window.width = 1000
-    page.window.height = 700
+    page.window.height = 600
+    
+    page.window.min_width = 600
+    page.window.min_height = 400
     page.padding = 0
 
-    content_area = ft.Container(expand=True)
+    page.fonts = {
+        "Outfit": "assets/fonts/Outfit-Regular.ttf",
+        "Outfit-Black": "assets/fonts/Outfit-Black.ttf",
+        "Outfit-Bold": "assets/fonts/Outfit-Bold.ttf",
+        "Outfit-ExtraBold": "assets/fonts/Outfit-ExtraBold.ttf",
+        "Outfit-ExtraLight": "assets/fonts/Outfit-ExtraLight.ttf",
+        "Outfit-Light": "assets/fonts/Outfit-Light.ttf",
+        "Outfit-Medium": "assets/fonts/Outfit-Medium.ttf",
+        "Outfit-SemiBold": "assets/fonts/Outfit-SemiBold.ttf",
+        "Outfit-Thin": "assets/fonts/Outfit-Thin.ttf",
+    }
 
-    def on_sidebar_change(e):
-        index = e.control.selected_index
+    page.theme = APP_THEME
+
+    content_area = ft.Container(expand=True, padding=20)
+
+    def on_menu_click(index):
         if index == 0:
-            content_area.content = HomeView()
+            content_area.content = HomeView() # Panggil Class-nya
         elif index == 1:
-            content_area.content = TaskView()
+            content_area.content = TaskView() # Panggil Class-nya
         page.update()
 
-    sidebar = Sidebar(on_change_page=on_sidebar_change)
-
+    sidebar = ModernSidebar(on_change_page=on_menu_click)
+    
+    # Set halaman awal
     content_area.content = HomeView()
 
-    layout = ft.Row(
-        controls=[
-            sidebar,
-            ft.VerticalDivider(width=1),
-            content_area
-        ],
-        expand=True,
-    )
-
+    layout = ft.Row(controls=[sidebar, content_area], expand=True)
     page.add(layout)
+
+    def on_window_resize(e):
+        if page.window.width < 850:
+            sidebar.set_responsive(is_expanded=False)
+        else:
+            sidebar.set_responsive(is_expanded=True)
+        page.update()
+
+    page.on_resize = on_window_resize
+    on_window_resize(None)
 
 ft.run(main)

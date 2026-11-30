@@ -6,6 +6,6 @@ class TaskView(ft.Container):
         self.expand = True
         self.padding = 20
         self.content = ft.Column([
-            ft.Text("Halaman Daftar Task", size=30, weight=ft.FontWeight.BOLD),
-            ft.Text("Nanti di sini ada Tab (Active, Completed, dll) dan Filter.", color="gray")
-        ])
+            ft.Text("Halaman Daftar Task", size=30, font_family="Outfit-Bold"),
+            ft.Text("Nanti di sini ada Tab (Active, Completed, dll) dan Filter.", color="gray", font_family="Outfit")
+        ], scroll=ft.ScrollMode.AUTO)
