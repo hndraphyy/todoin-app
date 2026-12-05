@@ -12,18 +12,25 @@ def get_tasks():
             return response.json()
         return []
     except requests.exceptions.ConnectionError:
-        print("ERROR: Gagal terhubung ke Backend.")
         return []
 
 def create_task(data: dict):
     try:
         response = requests.post(f"{BASE_URL}/tasks", json=data)
-        
-        print(f"STATUS BACKEND: {response.status_code}")
-        if response.status_code != 201 and response.status_code != 200:
-            print(f"PESAN ERROR DARI BACKEND: {response.text}")
-            
         return response.status_code in [200, 201]
     except requests.exceptions.ConnectionError:
-        print("ERROR: Gagal terhubung ke Backend.")
+        return False
+
+def update_task(task_id, data: dict):
+    try:
+        response = requests.put(f"{BASE_URL}/tasks/{task_id}", json=data)
+        return response.status_code in [200, 204]
+    except requests.exceptions.ConnectionError:
+        return False
+
+def delete_task(task_id):
+    try:
+        response = requests.delete(f"{BASE_URL}/tasks/{task_id}")
+        return response.status_code in [200, 204]
+    except requests.exceptions.ConnectionError:
         return False
