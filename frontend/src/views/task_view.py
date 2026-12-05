@@ -14,7 +14,7 @@ class TaskView(ft.Container):
         self.header = ft.Row([
             ft.Text("Tasks List", size=30, font_family="Outfit-Bold"),
             ft.Button(
-                "Tambah Task", icon=ft.Icons.ADD, bgcolor=COLOR_PRIMARY, color="white",
+                "Add Task", icon=ft.Icons.ADD, bgcolor=COLOR_PRIMARY, color="white",
                 height=HEIGHT_INPUT, on_click=self.open_add_modal
             )
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
@@ -41,11 +41,16 @@ class TaskView(ft.Container):
         e.control.page.update()
 
     def handle_save_task(self, data):
-        print("Data terdeteksi:", data)
+        print("Mengirim data ke API:", data)
         success = create_task(data)
 
         if success:
             print("Berhasil disimpan ke database!")
             self.list_area.load_data()
         else:
-            print("Gagal menyimpan.")
+            print("Gagal menyimpan. Cek log terminal backend Golang!")
+            # Tampilkan error ke layar jika gagal
+            snack = ft.SnackBar(ft.Text("Failed to save. Check Backend terminal!"), bgcolor=ft.Colors.RED)
+            self.page.overlay.append(snack)
+            snack.open = True
+            self.page.update()

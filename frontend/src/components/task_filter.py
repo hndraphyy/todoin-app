@@ -19,9 +19,9 @@ class TaskFilterBar(ft.Container):
 
         # 2. Dropdown Prioritas
         self.priority_filter = ft.Dropdown(
-            hint_text="Prioritas",
+            hint_text="All Priorities",
             options=[
-                ft.DropdownOption("Semua Prioritas"), 
+                ft.DropdownOption("All Priorities"), 
                 ft.DropdownOption("High"),            
                 ft.DropdownOption("Medium"),          
                 ft.DropdownOption("Low"),             
