@@ -3,7 +3,6 @@ from src.utils.constants import HEIGHT_INPUT, COLOR_PRIMARY
 from src.components.task_filter import TaskFilterBar
 from src.components.task_list import TaskListArea
 from src.components.task_modal import TaskModal
-
 from src.services.api_client import create_task
 
 class TaskView(ft.Container):
@@ -13,7 +12,7 @@ class TaskView(ft.Container):
         self.padding = 20
         
         self.header = ft.Row([
-            ft.Text("Tasks List", size=30, font_family="Outfit-Bold", ),
+            ft.Text("Tasks List", size=30, font_family="Outfit-Bold"),
             ft.Button(
                 "Tambah Task", icon=ft.Icons.ADD, bgcolor=COLOR_PRIMARY, color="white",
                 height=HEIGHT_INPUT, on_click=self.open_add_modal
@@ -28,7 +27,6 @@ class TaskView(ft.Container):
         self.content = ft.Column(
             controls=[
                 self.header,
-                ft.Divider(height=2, color="transparent"),
                 self.filter_bar,
                 ft.Divider(height=2, color="transparent"),
                 self.list_area, 
@@ -38,17 +36,16 @@ class TaskView(ft.Container):
 
     def open_add_modal(self, e):
         modal = TaskModal(on_save=self.handle_save_task)
-        e.control.page.dialog = modal
+        e.control.page.overlay.append(modal)
         modal.open = True
         e.control.page.update()
 
     def handle_save_task(self, data):
-        print("Data tertangkap:", data)
-
+        print("Data terdeteksi:", data)
         success = create_task(data)
 
         if success:
-            print("berhasil")
+            print("Berhasil disimpan ke database!")
             self.list_area.load_data()
         else:
-            print("gagal")
+            print("Gagal menyimpan.")

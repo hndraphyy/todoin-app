@@ -4,7 +4,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BASE_URL = os.getenv("BASE_URL", "http://localhost:8080")
+BASE_URL = os.getenv("BASE_URL")
+
+if not BASE_URL:
+    raise ValueError("ERROR: Variabel BASE_URL tidak ditemukan .env!")
 
 def get_tasks():
     try:
@@ -25,3 +28,17 @@ def create_task(data: dict):
     except requests.exceptions.ConnectionError:
         print("ERROR: Gagal terhubung ke Backend.")
         return False
+
+def get_tasks():
+    try:
+        response = requests.get(f"{BASE_URL}/tasks")
+        if response.status_code == 200:
+            data = response.json()
+            print("=== ISI DARI BACKEND GOLANG ===")
+            print(data) # <-- CCTV 1
+            print("===============================")
+            return data
+        return []
+    except requests.exceptions.ConnectionError:
+        print("ERROR: Gagal terhubung ke Backend.")
+        return []

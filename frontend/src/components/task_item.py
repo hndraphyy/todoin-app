@@ -18,8 +18,8 @@ class TaskItem(ft.Container):
         }.get(task_data.get("priority", "low").lower(), ft.Colors.GREY_400)
 
         raw_deadline = task_data.get("deadline_at", "")
-        formatted_deadline = raw_deadline
-        if raw_deadline:
+        formatted_deadline = "Tanpa Deadline"
+        if raw_deadline and not raw_deadline.startswith("0001"):
             try:
                 dt = datetime.fromisoformat(raw_deadline.replace("Z", "+00:00"))
                 formatted_deadline = dt.strftime("%d %b %Y, %H:%M")

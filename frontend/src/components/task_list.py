@@ -6,11 +6,12 @@ class TaskListArea(ft.Container):
     def __init__(self):
         super().__init__()
         self.expand = True
+        self.all_tasks = []
         
-        # List Task
-        self.task_list = ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10))
+        self.list_views = [
+            ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)
+        ]
 
-        # Tabs UI
         self.tabs = ft.Tabs(
             selected_index=0,
             animation_duration=300,
@@ -27,18 +28,37 @@ class TaskListArea(ft.Container):
                             ft.Tab(label="Overdue"),
                         ]
                     ),
-                    ft.TabBarView(expand=True, controls=[self.task_list])
+                    ft.TabBarView(
+                        expand=True, 
+                        controls=self.list_views 
+                    )
                 ]
             )
         )
         self.content = self.tabs
+        
+        self.load_data(update_ui=False)
 
-    def load_data(self):
-        self.task_list.controls.clear()
-        data_from_backend = get_tasks()
-
-        for task in data_from_backend:
-            if task.get["status"] == "active":
-                self.task_list.controls.append(TaskItem(task))
-
-        self.task_list.update()
+    def load_data(self, update_ui=True):
+        self.all_tasks = get_tasks()
+        
+        for lv in self.list_views:
+            lv.controls.clear()
+            
+        for task in self.all_tasks:
+            status = task.get("status", "active").lower()
+            
+            if status == "active":
+                self.list_views[0].controls.append(TaskItem(task))
+            elif status == "completed":
+                self.list_views[1].controls.append(TaskItem(task))
+            elif status == "pending":
+                self.list_views[2].controls.append(TaskItem(task))
+            elif status == "overdue":
+                self.list_views[3].controls.append(TaskItem(task))
+            else:
+                self.list_views[0].controls.append(TaskItem(task)) 
+                
+        if update_ui:
+            for lv in self.list_views:
+                lv.update()
