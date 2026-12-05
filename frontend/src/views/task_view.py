@@ -35,8 +35,11 @@ class TaskView(ft.Container):
                     ft.DropdownOption("Low"),             
                 ],
                 value="Semua Prioritas",
-                width=200,
+                width=250,
                 border_radius=10,
+            ),
+            ft.DatePicker(
+                
             )
         ])
 
