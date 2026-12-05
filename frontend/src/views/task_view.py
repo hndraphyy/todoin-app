@@ -10,7 +10,6 @@ class TaskView(ft.Container):
         self.expand = True
         self.padding = 20
         
-        # 1. Header
         self.header = ft.Row([
             ft.Text("Tasks List", size=30, font_family="Outfit-Bold", ),
             ft.Button(
@@ -21,11 +20,9 @@ class TaskView(ft.Container):
 
         self.header.margin = ft.Margin.only(bottom=30)
 
-        # 2. Panggil komponen modular
         self.filter_bar = TaskFilterBar()
         self.list_area = TaskListArea()
 
-        # 3. Susun layout
         self.content = ft.Column(
             controls=[
                 self.header,
