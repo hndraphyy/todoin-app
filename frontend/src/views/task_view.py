@@ -4,6 +4,8 @@ from src.components.task_filter import TaskFilterBar
 from src.components.task_list import TaskListArea
 from src.components.task_modal import TaskModal
 
+from src.services.api_client import create_task
+
 class TaskView(ft.Container):
     def __init__(self):
         super().__init__()
@@ -42,3 +44,11 @@ class TaskView(ft.Container):
 
     def handle_save_task(self, data):
         print("Data tertangkap:", data)
+
+        success = create_task(data)
+
+        if success:
+            print("berhasil")
+            self.list_area.load_data()
+        else:
+            print("gagal")

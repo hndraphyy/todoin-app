@@ -1,6 +1,6 @@
 import flet as ft
 from src.components.task_item import TaskItem
-from src.services.mock_data import MOCK_TASKS
+from src.services.api_client import get_tasks
 
 class TaskListArea(ft.Container):
     def __init__(self):
@@ -9,7 +9,6 @@ class TaskListArea(ft.Container):
         
         # List Task
         self.task_list = ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10))
-        self.load_data()
 
         # Tabs UI
         self.tabs = ft.Tabs(
@@ -35,8 +34,11 @@ class TaskListArea(ft.Container):
         self.content = self.tabs
 
     def load_data(self):
-        """Fungsi terpisah untuk memuat data (nanti diganti API)"""
         self.task_list.controls.clear()
-        for task in MOCK_TASKS:
-            if task["status"] == "active":
+        data_from_backend = get_tasks()
+
+        for task in data_from_backend:
+            if task.get["status"] == "active":
                 self.task_list.controls.append(TaskItem(task))
+
+        self.task_list.update()
