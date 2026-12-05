@@ -1,5 +1,6 @@
 import flet as ft
 from datetime import datetime
+from src.utils.constants import COLOR_BORDER
 
 class TaskItem(ft.Container):
     def __init__(self, task_data):
@@ -7,7 +8,7 @@ class TaskItem(ft.Container):
         self.padding = 15
         self.border_radius = 10
         self.bgcolor = "white"
-        self.border = ft.Border.all(1, "#E0E0E0")
+        self.border = ft.Border.all(1, COLOR_BORDER)
         self.margin = ft.Margin.only(bottom=10)
         
         priority_color = {
@@ -28,23 +29,17 @@ class TaskItem(ft.Container):
         self.content = ft.Row(
             controls=[
                 ft.Checkbox(label="", value=(task_data.get("status") == "completed")),
-                
-                # Judul & Deskripsi
                 ft.Column([
                     ft.Text(task_data.get("title", ""), font_family="Outfit-SemiBold", size=16),
                     ft.Text(task_data.get("description", ""), font_family="Outfit", size=12, color="gray"),
                     ft.Text(f"Deadline: {formatted_deadline}", font_family="Outfit", size=12, color="blue"),
                 ], expand=True, spacing=2),
-                
-                # Label Prioritas
                 ft.Container(
                     content=ft.Text(task_data.get("priority", "").upper(), color="white", size=10, font_family="Outfit-Bold"),
                     bgcolor=priority_color,
                     padding=ft.Padding.symmetric(horizontal=10, vertical=5),
                     border_radius=20
                 ),
-                
-                # Tombol Aksi
                 ft.IconButton(icon=ft.Icons.EDIT_OUTLINED, icon_color="blue"),
                 ft.IconButton(icon=ft.Icons.DELETE_OUTLINE, icon_color="red"),
             ],

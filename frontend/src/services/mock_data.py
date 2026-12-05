@@ -1,5 +1,3 @@
-# src/services/mock_data.py
-
 MOCK_TASKS = [
     {
         "id": 1, 

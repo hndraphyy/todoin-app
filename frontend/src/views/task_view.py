@@ -1,6 +1,8 @@
 import flet as ft
-from src.components.task_item import TaskItem
-from src.services.mock_data import MOCK_TASKS
+from src.utils.constants import HEIGHT_INPUT, COLOR_PRIMARY
+from src.components.task_filter import TaskFilterBar
+from src.components.task_list import TaskListArea
+from src.components.task_modal import TaskModal
 
 class TaskView(ft.Container):
     def __init__(self):
@@ -8,82 +10,38 @@ class TaskView(ft.Container):
         self.expand = True
         self.padding = 20
         
-        # 1. HEADER
-        header = ft.Row([
-            ft.Text("Tasks List", size=30, font_family="Outfit-Bold"),
+        # 1. Header
+        self.header = ft.Row([
+            ft.Text("Tasks List", size=30, font_family="Outfit-Bold", ),
             ft.Button(
-                "Tambah Task", 
-                icon=ft.Icons.ADD, 
-                bgcolor="#2D8C64", 
-                color="white",
+                "Tambah Task", icon=ft.Icons.ADD, bgcolor=COLOR_PRIMARY, color="white",
+                height=HEIGHT_INPUT, on_click=self.open_add_modal
             )
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
-        # 2. FILTER & SEARCH
-        filters = ft.Row([
-            ft.TextField(
-                hint_text="Cari tugas...", 
-                prefix_icon=ft.Icons.SEARCH,
-                expand=True,
-                border_radius=10,
-            ),
-            ft.Dropdown(
-                options=[
-                    ft.DropdownOption("Semua Prioritas"), 
-                    ft.DropdownOption("High"),            
-                    ft.DropdownOption("Medium"),          
-                    ft.DropdownOption("Low"),             
-                ],
-                value="Semua Prioritas",
-                width=250,
-                border_radius=10,
-            ),
-            ft.DatePicker(
-                
-            )
-        ])
+        self.header.margin = ft.Margin.only(bottom=30)
 
-        # 3. LIST TASK
-        task_list = ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10))
-        for task in MOCK_TASKS:
-            if task["status"] == "active":
-                task_list.controls.append(TaskItem(task)) 
+        # 2. Panggil komponen modular
+        self.filter_bar = TaskFilterBar()
+        self.list_area = TaskListArea()
 
-        # Tabs
-        tabs = ft.Tabs(
-            selected_index=0,
-            animation_duration=300,
-            length=4,
-            expand=True,
-            content=ft.Column(
-                expand=True,
-                controls=[
-                    ft.TabBar(
-                        tabs=[
-                            ft.Tab(label="Active"),
-                            ft.Tab(label="Completed"),
-                            ft.Tab(label="Pending"),
-                            ft.Tab(label="Overdue"),
-                        ]
-                    ),
-                    ft.TabBarView(
-                        expand=True,
-                        controls=[
-                            task_list
-                        ]
-                    )
-                ]
-            )
-        )
-
-        # Susun layout utama
+        # 3. Susun layout
         self.content = ft.Column(
             controls=[
-                header,
-                ft.Divider(height=20, color="transparent"),
-                filters,
-                ft.Divider(height=20, color="transparent"),
-                tabs, 
+                self.header,
+                ft.Divider(height=2, color="transparent"),
+                self.filter_bar,
+                ft.Divider(height=2, color="transparent"),
+                self.list_area, 
             ],
             expand=True
         )
+
+    def open_add_modal(self, e):
+        modal = TaskModal(on_save=self.handle_save_task)
+        e.control.page.dialog = modal
+        modal.open = True
+        e.control.page.update()
+
+    def handle_save_task(self, data):
+        print("Data tertangkap:", data)
