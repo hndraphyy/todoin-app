@@ -36,8 +36,8 @@ def main(page: ft.Page):
             content_area.content = TaskView()
         page.update()
 
-    def on_exit_click():
-        page.window.close()
+    async def on_exit_click():
+        await page.window.close()
 
     sidebar = ModernSidebar(on_change_page=on_menu_click, on_exit_app=on_exit_click)
     
