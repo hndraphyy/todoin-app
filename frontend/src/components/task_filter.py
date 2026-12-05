@@ -5,7 +5,7 @@ from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_
 class TaskFilterBar(ft.Container):
     def __init__(self):
         super().__init__()
-        self.expand = False
+        self.expand = False 
         
         # 1. Input Pencarian
         self.search_input = ft.TextField(
@@ -33,11 +33,6 @@ class TaskFilterBar(ft.Container):
 
         # 3. Filter Tanggal
         self.date_text = ft.Text("mm/dd/yyyy", color=COLOR_TEXT_GRAY, font_family="Outfit")
-        self.date_picker = ft.DatePicker(
-            first_date=datetime.datetime(2023, 1, 1),
-            last_date=datetime.datetime(2030, 12, 31),
-            on_change=self.handle_date_change,
-        )
         
         self.date_btn = ft.Container(
             content=ft.Row(
@@ -51,16 +46,22 @@ class TaskFilterBar(ft.Container):
             on_click=self.open_date_picker, 
         )
 
-        # Susun layout Filter
+        # layout Filter
         self.content = ft.Row([self.search_input, self.priority_filter, self.date_btn])
 
     def open_date_picker(self, e):
-        e.control.page.dialog = self.date_picker
-        self.date_picker.open = True
-        e.control.page.update()
+        date_picker = ft.DatePicker(
+            first_date=datetime.datetime(2023, 1, 1),
+            last_date=datetime.datetime(2030, 12, 31),
+            on_change=self.handle_date_change,
+        )
+        
+        self.page.overlay.append(date_picker)
+        date_picker.open = True
+        self.page.update()
 
     def handle_date_change(self, e):
-        if self.date_picker.value:
-            self.date_text.value = self.date_picker.value.strftime("%m/%d/%Y")
+        if e.control.value:
+            self.date_text.value = e.control.value.strftime("%m/%d/%Y")
             self.date_text.color = "black"
             self.date_text.update()
