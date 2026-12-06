@@ -3,7 +3,7 @@ TRANSLATIONS = {
         "sidebar": {"dashboard": "Dashboard", "tasks": "Tasks List", "exit": "Exit App", "lang": "Language"},
         "filter": {"search": "Search by task...", "priority": "All Priorities", "date": "mm/dd/yyyy"},
         "task_view": {"title": "Tasks List", "add_btn": "Add Task"},
-        "task_list": {"active": "Active", "completed": "Completed", "pending": "Pending", "overdue": "Overdue"},
+        "task_list": {"active": "Task Active", "completed": "Task Completed", "pending": "Task Pending", "overdue": "Task Overdue"},
         "task_item": {
             "deadline": "Deadline:", "no_deadline": "No Deadline", 
             "hold": "Hold Task", "detail": "Detail", "edit": "Edit", "delete": "Delete"

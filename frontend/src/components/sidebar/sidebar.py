@@ -17,8 +17,9 @@ class ModernSidebar(ft.Container):
         self.on_exit_app = on_exit_app
 
         self.brand_logo = ft.Image(src="assets/images/logoBrand.png", width=190, height=130, fit=ft.BoxFit.CONTAIN)
+        
         self.brand_section = ft.Container(
-            content=ft.Row([self.brand_logo], spacing=1, alignment=ft.MainAxisAlignment.START),
+            content=ft.Row([self.brand_logo], spacing=1, alignment=ft.MainAxisAlignment.CENTER), 
             margin=ft.Margin.only(bottom=20)
         )
         
@@ -53,7 +54,6 @@ class ModernSidebar(ft.Container):
         
         self.on_change_page(e.control.index)
 
-    # --- FUNGSI YANG TADI HILANG SUDAH SAYA KEMBALIKAN DI SINI ---
     def set_responsive(self, is_expanded):
         self.width = 300 if is_expanded else 80
         
@@ -64,10 +64,6 @@ class ModernSidebar(ft.Container):
         self.btn_exit.text_control.visible = is_expanded
         self.btn_exit.update()
 
-        # Atur posisi logo agar ke tengah saat mengecil
-        if is_expanded:
-            self.brand_section.content.alignment = ft.MainAxisAlignment.START
-        else:
-            self.brand_section.content.alignment = ft.MainAxisAlignment.CENTER
-            
+        # KUNCI PERUBAHAN: Biarkan selalu CENTER, hapus logika if/else
+        self.brand_section.content.alignment = ft.MainAxisAlignment.CENTER
         self.brand_section.update()

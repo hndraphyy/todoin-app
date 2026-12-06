@@ -1,4 +1,5 @@
 import flet as ft
+import datetime
 from src.utils.constants import COLOR_WHITE
 from src.utils.helpers import format_iso_to_local_date
 from src.utils.localization import L10n
@@ -17,23 +18,74 @@ class TaskItem(ft.Container):
         )
         self.margin = ft.Margin.only(bottom=10)
         
-        priority_color = {
-            "high": ft.Colors.RED_400, "medium": ft.Colors.ORANGE_400, "low": ft.Colors.GREEN_400
-        }.get(task_data.get("priority", "low").lower(), ft.Colors.GREY_400)
+        # --- 1. LOGIKA WARNA BADGE (SOFT COLOR) ---
+        priority = task_data.get("priority", "low").lower()
+        
+        if priority == "high":
+            text_color = ft.Colors.RED_700
+            bg_color = ft.Colors.with_opacity(0.15, ft.Colors.RED)
+        elif priority == "medium":
+            text_color = ft.Colors.ORANGE_800
+            bg_color = ft.Colors.with_opacity(0.15, ft.Colors.ORANGE)
+        elif priority == "low":
+            text_color = ft.Colors.GREEN_800
+            bg_color = ft.Colors.with_opacity(0.15, ft.Colors.GREEN)
+        else:
+            text_color = ft.Colors.GREY_700
+            bg_color = ft.Colors.with_opacity(0.15, ft.Colors.GREY)
 
-        formatted_deadline, _, _ = format_iso_to_local_date(task_data.get("deadline_at", ""))
+        # --- 2. LOGIKA WARNA DEADLINE ---
+        formatted_deadline, deadline_date_obj, _ = format_iso_to_local_date(task_data.get("deadline_at", ""))
+        
+        if deadline_date_obj:
+            today = datetime.date.today()
+            if deadline_date_obj <= today:
+                deadline_color = ft.Colors.RED_600
+            else:
+                deadline_color = ft.Colors.GREEN_600
+        else:
+            deadline_color = ft.Colors.GREY_600
 
         self.content = ft.Row(
             controls=[
+                # Label Prioritas
                 ft.Container(
-                    content=ft.Text(task_data.get("priority", "").upper(), color="white", size=10, font_family="Outfit-Bold"),
-                    bgcolor=priority_color, padding=ft.Padding.symmetric(horizontal=10, vertical=5), border_radius=20
+                    content=ft.Text(
+                        task_data.get("priority", "").upper(), 
+                        color=text_color, 
+                        size=10, 
+                        font_family="Outfit-Bold"
+                    ),
+                    bgcolor=bg_color, 
+                    padding=ft.Padding.symmetric(horizontal=10, vertical=5), 
+                    border_radius=20, 
+                    margin=ft.Margin.symmetric(horizontal=20)
                 ),
+                
+                # Judul & Deadline
                 ft.Column([
-                    ft.Text(task_data.get("title", ""), font_family="Outfit-SemiBold", size=16),
-                    ft.Text(task_data.get("description", ""), font_family="Outfit", size=12, color="gray"),
-                    ft.Text(f"{L10n.get('task_item', 'deadline')} {formatted_deadline}", font_family="Outfit", size=12, color="blue"),
+                    ft.Text(
+                        task_data.get("title", ""), 
+                        font_family="Outfit-SemiBold", 
+                        size=16
+                    ),
+                    # ft.Text(task_data.get("description", ""), font_family="Outfit", size=12, color="gray"),
+                    ft.Row([
+                        ft.Icon(
+                            ft.Icons.ACCESS_TIME, 
+                            color=deadline_color, 
+                            size=18 
+                        ),
+                        ft.Text(
+                            formatted_deadline, 
+                            font_family="Outfit-SemiBold", 
+                            size=16, 
+                            color=deadline_color
+                        ),
+                    ], spacing=5),
                 ], expand=True, spacing=2),
+                
+                # Aksi
                 ft.Checkbox(label="", value=(task_data.get("status") == "completed")),
                 ft.IconButton(
                     icon=ft.Icons.PAUSE_CIRCLE_OUTLINE, icon_color=ft.Colors.ORANGE_400, icon_size=24,
