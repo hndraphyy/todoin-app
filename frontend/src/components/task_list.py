@@ -4,12 +4,13 @@ from src.services.api_client import get_tasks
 from src.utils.localization import L10n
 
 class TaskListArea(ft.Container):
-    def __init__(self, on_edit, on_delete, on_detail):
+    def __init__(self, on_edit, on_delete, on_detail, on_status_change): 
         super().__init__()
         self.expand = True
         self.on_edit = on_edit
         self.on_delete = on_delete
         self.on_detail = on_detail
+        self.on_status_change = on_status_change 
         
         self.list_views = [ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)]
         
@@ -38,12 +39,12 @@ class TaskListArea(ft.Container):
 
     def load_data(self, update_ui=True, search=None, priority=None, date=None):
         tasks = get_tasks(search=search, priority=priority, date=date)
-        
         for lv in self.list_views: lv.controls.clear()
             
         for task in tasks:
             status = task.get("status", "active").lower()
-            item = TaskItem(task, self.on_edit, self.on_delete, self.on_detail) 
+            
+            item = TaskItem(task, self.on_edit, self.on_delete, self.on_detail, self.on_status_change) 
             
             if status == "active": self.list_views[0].controls.append(item)
             elif status == "completed": self.list_views[1].controls.append(item)

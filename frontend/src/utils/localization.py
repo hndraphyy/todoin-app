@@ -6,7 +6,8 @@ TRANSLATIONS = {
         "task_list": {"active": "Task Active", "completed": "Task Completed", "pending": "Task Pending", "overdue": "Task Overdue"},
         "task_item": {
             "deadline": "Deadline:", "no_deadline": "No Deadline", 
-            "hold": "Hold Task", "detail": "Detail", "edit": "Edit", "delete": "Delete"
+            "hold": "Hold Task", "detail": "Detail", "edit": "Edit", "delete": "Delete",
+            "hold": "Hold/Pending", "mark_active": "Mark as Active",
         },
         "form": {
             "title_add": "Add New Task", "title_edit": "Edit Task",
@@ -31,7 +32,8 @@ TRANSLATIONS = {
         "task_list": {"active": "Aktif", "completed": "Selesai", "pending": "Tertunda", "overdue": "Terlewat"},
         "task_item": {
             "deadline": "Tenggat:", "no_deadline": "Tanpa Tenggat", 
-            "hold": "Tunda Tugas", "detail": "Detail", "edit": "Ubah", "delete": "Hapus"
+            "hold": "Tunda Tugas", "detail": "Detail", "edit": "Ubah", "delete": "Hapus",
+            "hold": "Tunda", "mark_active": "Tandai Aktif",
         },
         "form": {
             "title_add": "Tambah Tugas Baru", "title_edit": "Ubah Tugas",

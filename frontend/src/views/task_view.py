@@ -21,13 +21,13 @@ class TaskView(ft.Container):
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
         self.header.margin = ft.Margin.only(bottom=30)
 
-        # Kirim callback handle_filter ke FilterBar
         self.filter_bar = TaskFilterBar(on_filter_change=self.handle_filter)
         
         self.list_area = TaskListArea(
             on_edit=self.open_edit_modal, 
             on_delete=self.open_delete_modal,
-            on_detail=self.open_detail_modal 
+            on_detail=self.open_detail_modal,
+            on_status_change=self.handle_status_change 
         )
 
         self.content = ft.Column(
@@ -35,9 +35,15 @@ class TaskView(ft.Container):
             expand=True
         )
 
-    # Fungsi yang menerima data dari FilterBar
     def handle_filter(self, search, priority, date):
         self.list_area.load_data(search=search, priority=priority, date=date)
+
+    def handle_status_change(self, task_data, new_status):
+        print(f"Mengubah status task {task_data['id']} menjadi {new_status}")
+        data = {"status": new_status}
+        success = update_task(task_data["id"], data)
+        if success:
+            self.list_area.load_data()
 
     def open_add_modal(self, e):
         modal = TaskModal(on_save=self.handle_save_task)
