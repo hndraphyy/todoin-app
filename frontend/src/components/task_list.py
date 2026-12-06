@@ -14,8 +14,6 @@ class TaskListArea(ft.Container):
         self.list_views = [ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)]
         
         self.tab_colors = [ft.Colors.BLACK, ft.Colors.GREEN, ft.Colors.AMBER_700, ft.Colors.RED]
-        
-        # TabBar menggunakan L10n
         self.tab_bar = ft.TabBar(
             indicator_color=self.tab_colors[0],
             tabs=[
@@ -38,8 +36,9 @@ class TaskListArea(ft.Container):
         self.tab_bar.indicator_color = self.tab_colors[e.control.selected_index]
         self.tab_bar.update()
 
-    def load_data(self, update_ui=True):
-        tasks = get_tasks()
+    def load_data(self, update_ui=True, search=None, priority=None, date=None):
+        tasks = get_tasks(search=search, priority=priority, date=date)
+        
         for lv in self.list_views: lv.controls.clear()
             
         for task in tasks:

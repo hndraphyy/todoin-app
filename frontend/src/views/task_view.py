@@ -21,7 +21,9 @@ class TaskView(ft.Container):
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
         self.header.margin = ft.Margin.only(bottom=30)
 
-        self.filter_bar = TaskFilterBar()
+        # Kirim callback handle_filter ke FilterBar
+        self.filter_bar = TaskFilterBar(on_filter_change=self.handle_filter)
+        
         self.list_area = TaskListArea(
             on_edit=self.open_edit_modal, 
             on_delete=self.open_delete_modal,
@@ -32,6 +34,10 @@ class TaskView(ft.Container):
             controls=[self.header, self.filter_bar, ft.Divider(height=2, color="transparent"), self.list_area],
             expand=True
         )
+
+    # Fungsi yang menerima data dari FilterBar
+    def handle_filter(self, search, priority, date):
+        self.list_area.load_data(search=search, priority=priority, date=date)
 
     def open_add_modal(self, e):
         modal = TaskModal(on_save=self.handle_save_task)

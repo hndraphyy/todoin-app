@@ -5,13 +5,19 @@ from dotenv import load_dotenv
 load_dotenv()
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8080/api")
 
-def get_tasks():
+def get_tasks(search=None, priority=None, date=None):
+    params = {}
+    if search: params["search"] = search
+    if priority: params["priority"] = priority
+    if date: params["date"] = date
+
     try:
-        response = requests.get(f"{BASE_URL}/tasks")
+        response = requests.get(f"{BASE_URL}/tasks", params=params)
+        
         if response.status_code == 200:
             return response.json()
         return []
-    except requests.exceptions.ConnectionError:
+    except Exception:
         return []
 
 def create_task(data: dict):

@@ -1,13 +1,15 @@
 import flet as ft
 import datetime
-from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_TEXT_GRAY
+from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_TEXT_GRAY, COLOR_BG_PRIMARY
 from src.utils.localization import L10n
 
 class TaskFilterBar(ft.Container):
-    def __init__(self):
+    def __init__(self, on_filter_change):
         super().__init__()
         self.expand = False 
-        
+        self.on_filter_change = on_filter_change
+        self.selected_date = None
+
         self.search_input = ft.TextField(
             hint_text=L10n.get("filter", "search"), 
             hint_style=ft.TextStyle(color=COLOR_TEXT_GRAY),
@@ -15,6 +17,7 @@ class TaskFilterBar(ft.Container):
             expand=True, height=HEIGHT_INPUT,
             border=INPUT_BORDER,
             content_padding=ft.Padding.symmetric(horizontal=15),
+            on_change=self.trigger_filter 
         )
 
         self.priority_filter = ft.Dropdown(
@@ -28,6 +31,7 @@ class TaskFilterBar(ft.Container):
             width=160, height=HEIGHT_INPUT,
             border=INPUT_BORDER,
             content_padding=ft.Padding.symmetric(horizontal=15),
+            on_select=self.trigger_filter # <-- Gunakan on_select untuk Dropdown
         )
 
         self.date_text = ft.Text(L10n.get("filter", "date"), color=COLOR_TEXT_GRAY, font_family="Outfit")
@@ -40,11 +44,27 @@ class TaskFilterBar(ft.Container):
             width=160, height=HEIGHT_INPUT,
             padding=ft.Padding.symmetric(horizontal=15),
             border=ft.Border.all(1, COLOR_BORDER),
-            border_radius=8, bgcolor="white",
+            border_radius=8, bgcolor=COLOR_BG_PRIMARY,
             on_click=self.open_date_picker, 
         )
 
         self.content = ft.Row([self.search_input, self.priority_filter, self.date_btn])
+
+    def trigger_filter(self, e):
+        search_val = self.search_input.value
+        priority_val = self.priority_filter.value
+        
+        # PENTING: Golang temanmu memfilter berdasarkan huruf kecil ("high", "medium", "low")
+        if priority_val and priority_val != "All Priorities":
+            priority_val = priority_val.lower()
+        else:
+            priority_val = None
+            
+        date_val = None
+        if self.selected_date:
+            date_val = self.selected_date.strftime("%Y-%m-%d")
+            
+        self.on_filter_change(search_val, priority_val, date_val)
 
     def open_date_picker(self, e):
         date_picker = ft.DatePicker(
@@ -58,6 +78,8 @@ class TaskFilterBar(ft.Container):
 
     def handle_date_change(self, e):
         if e.control.value:
+            self.selected_date = e.control.value
             self.date_text.value = e.control.value.strftime("%m/%d/%Y")
             self.date_text.color = "black"
             self.date_text.update()
+            self.trigger_filter(None)
