@@ -55,7 +55,9 @@ class ModernSidebar(ft.Container):
         self.on_change_page(e.control.index)
 
     def set_responsive(self, is_expanded):
-        self.width = 300 if is_expanded else 80
+        self.width = 300 if is_expanded else 90
+        self.brand_section.visible = is_expanded
+        self.brand_section.update()
         
         for item in self.nav_items:
             item.text_control.visible = is_expanded

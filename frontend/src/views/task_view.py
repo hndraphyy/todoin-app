@@ -13,7 +13,7 @@ class TaskView(ft.Container):
     def __init__(self):
         super().__init__()
         self.expand = True
-        self.padding = 20
+        self.padding = 5
         
         self.header = ft.Row([
             ft.Text(L10n.get("task_view", "title"), size=30, font_family="Outfit-Bold"),

@@ -23,7 +23,13 @@ TRANSLATIONS = {
             "lbl_prio": "Priority", "lbl_status": "Status", "lbl_deadline": "Deadline", "btn_close": "Close"
         },
         "delete": {"ask": "Are you sure you want to delete", "btn_cancel": "Cancel", "btn_delete": "Delete"},
-        "home": {"title": "Dashboard", "desc": "Charts and Statistics will be displayed here."}
+        "home": {"title": "Dashboard", "desc": "Charts and Statistics will be displayed here."},
+        "dashboard": {
+            "title": "Dashboard", "desc": "Your productivity summary this year.",
+            "streak": "Current Streak", "days": "Days",
+            "completion": "Completion Rate", "total": "Total Tasks",
+            "today_tasks": "Tasks Due Today"
+        },
     },
     "id": {
         "sidebar": {"dashboard": "Dasbor", "tasks": "Daftar Tugas", "exit": "Keluar Aplikasi", "lang": "Bahasa"},
@@ -49,7 +55,13 @@ TRANSLATIONS = {
             "lbl_prio": "Prioritas", "lbl_status": "Status", "lbl_deadline": "Tenggat", "btn_close": "Tutup"
         },
         "delete": {"ask": "Yakin ingin menghapus", "btn_cancel": "Batal", "btn_delete": "Hapus"},
-        "home": {"title": "Dasbor", "desc": "Grafik dan Statistik akan ditampilkan di sini."}
+        "home": {"title": "Dasbor", "desc": "Grafik dan Statistik akan ditampilkan di sini."},
+        "dashboard": {
+            "title": "Dasbor", "desc": "Ringkasan produktivitasmu tahun ini.",
+            "streak": "Rentetan Hari", "days": "Hari",
+            "completion": "Tingkat Selesai", "total": "Total Tugas",
+            "today_tasks": "Tugas Hari Ini"
+        },
     }
 }
 

@@ -2,7 +2,7 @@ import flet as ft
 from src.utils.theme import APP_THEME
 from src.utils.constants import COLOR_BG_PRIMARY
 from src.components.sidebar import ModernSidebar
-from src.views.home_view import HomeView
+from src.views.dashboard_view import DashboardView
 from src.views.task_view import TaskView
 
 
@@ -36,7 +36,7 @@ def main(page: ft.Page):
 
     def on_menu_click(index):
         if index == 0:
-            content_area.content = HomeView()
+            content_area.content = DashboardView()
         elif index == 1:
             content_area.content = TaskView()
         page.update()
@@ -47,7 +47,7 @@ def main(page: ft.Page):
     sidebar = ModernSidebar(on_change_page=on_menu_click, on_exit_app=on_exit_click)
     
     # Set halaman awal
-    content_area.content = HomeView()
+    content_area.content = DashboardView()
 
     layout = ft.Row(controls=[sidebar, content_area], expand=True)
     page.add(layout)

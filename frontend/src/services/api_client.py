@@ -5,6 +5,16 @@ from dotenv import load_dotenv
 load_dotenv()
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8080/api")
 
+def get_dashboard_stats():
+    """Mengambil data statistik & chart dari backend"""
+    try:
+        response = requests.get(f"{BASE_URL}/dashboard")
+        if response.status_code == 200:
+            return response.json()
+        return None
+    except:
+        return None
+
 def get_tasks(search=None, priority=None, date=None):
     params = {}
     if search: params["search"] = search
