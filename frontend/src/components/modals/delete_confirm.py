@@ -1,0 +1,60 @@
+import flet as ft
+from src.utils.constants import COLOR_PRIMARY, COLOR_RED, COLOR_WHITE
+from src.services.api_client import delete_task
+from src.utils.localization import L10n
+
+class DeleteConfirmModal(ft.AlertDialog):
+    def __init__(self, task_data, on_success_delete):
+        super().__init__()
+        self.task_data = task_data
+        self.on_success_delete = on_success_delete
+        
+        self.modal = True
+        self.bgcolor = ft.Colors.WHITE
+        
+        delete_btn = ft.Button(
+            content=ft.Text(L10n.get("delete", "btn_delete"), font_family="Outfit-SemiBold"),
+            bgcolor=COLOR_RED, color=COLOR_WHITE,
+            style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8)),
+            height=45, expand=True, on_click=self.confirm_delete
+        )
+
+        cancel_btn = ft.Button(
+            content=ft.Text(L10n.get("delete", "btn_cancel"), font_family="Outfit-SemiBold"),
+            bgcolor=COLOR_WHITE, color=COLOR_PRIMARY,
+            style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8), side=ft.BorderSide(1, COLOR_PRIMARY)),
+            height=45, expand=True, on_click=self.close_modal
+        )
+
+        ask_text = L10n.get("delete", "ask")
+        
+        self.content = ft.Container(
+            width=450, 
+            content=ft.Column(
+                controls=[
+                    ft.Container(height=10), 
+                    ft.Container(
+                        content=ft.Icon(ft.Icons.CLOSE, size=60, color=COLOR_WHITE),
+                        width=100, height=100, bgcolor=COLOR_RED,
+                        border_radius=50, alignment=ft.Alignment.CENTER,
+                    ),
+                    ft.Text(
+                        f"{ask_text}\n'{task_data['title']}'?",
+                        font_family="Outfit", size=18, text_align=ft.TextAlign.CENTER, color="black"
+                    ),
+                    ft.Container(height=10),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER, tight=True, spacing=20
+            )
+        )
+        self.actions = [ft.Row(controls=[delete_btn, cancel_btn], spacing=20, width=450)]
+
+    def confirm_delete(self, e):
+        if delete_task(self.task_data["id"]):
+            self.on_success_delete()
+        self.open = False
+        e.control.page.update()
+
+    def close_modal(self, e):
+        self.open = False
+        e.control.page.update()

@@ -1,6 +1,7 @@
 import flet as ft
 import datetime
 from src.utils.constants import COLOR_PRIMARY, INPUT_BORDER, COLOR_BORDER
+from src.utils.localization import L10n
 
 class TaskModal(ft.AlertDialog):
     def __init__(self, on_save, task_data=None):
@@ -11,11 +12,10 @@ class TaskModal(ft.AlertDialog):
         
         self.modal = True
         self.bgcolor = ft.Colors.WHITE 
-        self.surface_tint_color = ft.Colors.WHITE
         
         # Ubah judul jika sedang edit
-        title_text = "Edit Task" if task_data else "Add New Task"
-        self.title = ft.Text(title_text, font_family="Outfit-Bold", size=22)
+        title_key = "title_edit" if task_data else "title_add"
+        self.title = ft.Text(L10n.get("form", title_key), font_family="Outfit-Bold", size=22)
 
         HALF_WIDTH = 260 
         self.selected_date = None
@@ -23,22 +23,27 @@ class TaskModal(ft.AlertDialog):
 
         # Form Input (Isi otomatis jika edit)
         self.title_input = ft.TextField(
-            label="Task Title *", border=INPUT_BORDER, autofocus=True, text_style=ft.TextStyle(font_family="Outfit"),
+            label=L10n.get("form", "input_title"), border=INPUT_BORDER, autofocus=True, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("title", "") if task_data else ""
         )
         self.desc_input = ft.TextField(
-            label="Description (Optional)", multiline=True, min_lines=3, max_lines=5, border=INPUT_BORDER, text_style=ft.TextStyle(font_family="Outfit"),
+            label=L10n.get("form", "input_desc"), multiline=True, min_lines=3, max_lines=5, border=INPUT_BORDER, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("description", "") if task_data else ""
         )
         self.priority_dropdown = ft.Dropdown(
-            label="Priority *", options=[ft.DropdownOption("High"), ft.DropdownOption("Medium"), ft.DropdownOption("Low")],
+            label=L10n.get("form", "input_prio"), 
+            options=[
+                ft.DropdownOption(key="High", text=L10n.get("form", "prio_high")), 
+                ft.DropdownOption(key="Medium", text=L10n.get("form", "prio_med")), 
+                ft.DropdownOption(key="Low", text=L10n.get("form", "prio_low"))
+            ],
             border=INPUT_BORDER, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("priority", "").capitalize() if task_data else None
         )
         
         # Date & Time Buttons
-        date_display = "Select Date *"
-        time_display = "Select Time *"
+        date_display = L10n.get("form", "btn_date")
+        time_display = L10n.get("form", "btn_time")
         
         # Parsing tanggal dari backend jika edit
         if task_data and task_data.get("deadline_at") and not task_data["deadline_at"].startswith("0001"):
@@ -67,12 +72,12 @@ class TaskModal(ft.AlertDialog):
         
         # Tombol Aksi
         cancel_btn = ft.Button(
-            content=ft.Text("Cancel", font_family="Outfit-SemiBold"), bgcolor=ft.Colors.WHITE, color=COLOR_PRIMARY,
+            content=ft.Text(L10n.get("form", "btn_cancel"), font_family="Outfit-SemiBold"), bgcolor=ft.Colors.WHITE, color=COLOR_PRIMARY,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8), side=ft.BorderSide(1, COLOR_PRIMARY)),
             height=45, expand=True, on_click=self.close_modal
         )
         save_btn = ft.Button(
-            content=ft.Text("Save", font_family="Outfit-SemiBold"), bgcolor=COLOR_PRIMARY, color=ft.Colors.WHITE,
+            content=ft.Text(L10n.get("form", "btn_save"), font_family="Outfit-SemiBold"), bgcolor=COLOR_PRIMARY, color=ft.Colors.WHITE,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8)),
             height=45, expand=True, on_click=self.save_data
         )
@@ -123,17 +128,17 @@ class TaskModal(ft.AlertDialog):
     def save_data(self, e):
         is_valid = True
         if not self.title_input.value or not self.title_input.value.strip():
-            self.title_input.error_text = "Title is required!"; self.title_input.border_color = ft.Colors.RED; is_valid = False
+            self.title_input.error_text = L10n.get("form", "err_title"); self.title_input.border_color = ft.Colors.RED; is_valid = False
         else:
             self.title_input.error_text = None; self.title_input.border_color = COLOR_BORDER
         if not self.priority_dropdown.value:
-            self.priority_dropdown.error_text = "Priority is required!"; self.priority_dropdown.border_color = ft.Colors.RED; is_valid = False
+            self.priority_dropdown.error_text = L10n.get("form", "err_prio"); self.priority_dropdown.border_color = ft.Colors.RED; is_valid = False
         else:
             self.priority_dropdown.error_text = None; self.priority_dropdown.border_color = COLOR_BORDER
         if not self.selected_date:
-            self.date_btn.border = ft.Border.all(1, ft.Colors.RED); self.date_text.color = ft.Colors.RED; self.date_text.value = "Date is required!"; is_valid = False
+            self.date_btn.border = ft.Border.all(1, ft.Colors.RED); self.date_text.color = ft.Colors.RED; self.date_text.value = L10n.get("form", "err_date"); is_valid = False
         if not self.selected_time:
-            self.time_btn.border = ft.Border.all(1, ft.Colors.RED); self.time_text.color = ft.Colors.RED; self.time_text.value = "Time is required!"; is_valid = False
+            self.time_btn.border = ft.Border.all(1, ft.Colors.RED); self.time_text.color = ft.Colors.RED; self.time_text.value = L10n.get("form", "err_time"); is_valid = False
         
         self.update()
         if not is_valid: return
@@ -153,5 +158,4 @@ class TaskModal(ft.AlertDialog):
         self.open = False
         e.control.page.update()
         
-        # Kirim ID (jika edit) atau None (jika add)
         self.on_save(self.task_id, data)

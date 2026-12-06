@@ -1,15 +1,15 @@
 import flet as ft
 import datetime
 from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_TEXT_GRAY
+from src.utils.localization import L10n
 
 class TaskFilterBar(ft.Container):
     def __init__(self):
         super().__init__()
         self.expand = False 
         
-        # 1. Input Pencarian
         self.search_input = ft.TextField(
-            hint_text="Search by task...", 
+            hint_text=L10n.get("filter", "search"), 
             hint_style=ft.TextStyle(color=COLOR_TEXT_GRAY),
             prefix_icon=ft.Icons.SEARCH,
             expand=True, height=HEIGHT_INPUT,
@@ -17,22 +17,20 @@ class TaskFilterBar(ft.Container):
             content_padding=ft.Padding.symmetric(horizontal=15),
         )
 
-        # 2. Dropdown Prioritas
         self.priority_filter = ft.Dropdown(
-            hint_text="All Priorities",
+            hint_text=L10n.get("filter", "priority"),
             options=[
-                ft.DropdownOption("All Priorities"), 
-                ft.DropdownOption("High"),            
-                ft.DropdownOption("Medium"),          
-                ft.DropdownOption("Low"),             
+                ft.DropdownOption(key="All Priorities", text=L10n.get("filter", "priority")), 
+                ft.DropdownOption(key="High", text=L10n.get("form", "prio_high")),            
+                ft.DropdownOption(key="Medium", text=L10n.get("form", "prio_med")),          
+                ft.DropdownOption(key="Low", text=L10n.get("form", "prio_low")),             
             ],
             width=160, height=HEIGHT_INPUT,
             border=INPUT_BORDER,
             content_padding=ft.Padding.symmetric(horizontal=15),
         )
 
-        # 3. Filter Tanggal
-        self.date_text = ft.Text("mm/dd/yyyy", color=COLOR_TEXT_GRAY, font_family="Outfit")
+        self.date_text = ft.Text(L10n.get("filter", "date"), color=COLOR_TEXT_GRAY, font_family="Outfit")
         
         self.date_btn = ft.Container(
             content=ft.Row(
@@ -46,7 +44,6 @@ class TaskFilterBar(ft.Container):
             on_click=self.open_date_picker, 
         )
 
-        # layout Filter
         self.content = ft.Row([self.search_input, self.priority_filter, self.date_btn])
 
     def open_date_picker(self, e):
@@ -55,7 +52,6 @@ class TaskFilterBar(ft.Container):
             last_date=datetime.datetime(2030, 12, 31),
             on_change=self.handle_date_change,
         )
-        
         self.page.overlay.append(date_picker)
         date_picker.open = True
         self.page.update()

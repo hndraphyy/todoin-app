@@ -1,37 +1,35 @@
 import flet as ft
 from src.components.task_item import TaskItem
 from src.services.api_client import get_tasks
+from src.utils.localization import L10n
 
 class TaskListArea(ft.Container):
-    def __init__(self, on_edit, on_delete):
+    def __init__(self, on_edit, on_delete, on_detail):
         super().__init__()
         self.expand = True
         self.on_edit = on_edit
         self.on_delete = on_delete
+        self.on_detail = on_detail
         
         self.list_views = [ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)]
         
         self.tab_colors = [ft.Colors.BLACK, ft.Colors.GREEN, ft.Colors.AMBER_700, ft.Colors.RED]
+        
+        # TabBar menggunakan L10n
         self.tab_bar = ft.TabBar(
             indicator_color=self.tab_colors[0],
             tabs=[
-                ft.Tab(label=ft.Text("Active", color=ft.Colors.BLACK, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text("Completed", color=ft.Colors.GREEN, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text("Pending", color=ft.Colors.AMBER_700, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text("Overdue", color=ft.Colors.RED, weight=ft.FontWeight.BOLD))
+                ft.Tab(label=ft.Text(L10n.get("task_list", "active"), color=ft.Colors.BLACK, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "completed"), color=ft.Colors.GREEN, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "pending"), color=ft.Colors.AMBER_700, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "overdue"), color=ft.Colors.RED, weight=ft.FontWeight.BOLD))
             ]
         )
 
         self.tabs = ft.Tabs(
-            selected_index=0, 
-            animation_duration=300, 
-            length=4, 
-            expand=True,
+            selected_index=0, animation_duration=300, length=4, expand=True,
             on_change=self.on_tab_change,
-            content=ft.Column(expand=True, controls=[
-                self.tab_bar,
-                ft.TabBarView(expand=True, controls=self.list_views)
-            ])
+            content=ft.Column(expand=True, controls=[self.tab_bar, ft.TabBarView(expand=True, controls=self.list_views)])
         )
         self.content = self.tabs
         self.load_data(update_ui=False)
@@ -46,7 +44,7 @@ class TaskListArea(ft.Container):
             
         for task in tasks:
             status = task.get("status", "active").lower()
-            item = TaskItem(task, self.on_edit, self.on_delete) 
+            item = TaskItem(task, self.on_edit, self.on_delete, self.on_detail) 
             
             if status == "active": self.list_views[0].controls.append(item)
             elif status == "completed": self.list_views[1].controls.append(item)

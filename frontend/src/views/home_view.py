@@ -1,4 +1,5 @@
 import flet as ft
+from src.utils.localization import L10n
 
 class HomeView(ft.Container):
     def __init__(self):
@@ -6,6 +7,6 @@ class HomeView(ft.Container):
         self.expand = True
         self.padding = 20
         self.content = ft.Column([
-            ft.Text("Halaman Dashboard", size=30, font_family="Outfit-Bold"),
-            ft.Text("Nanti di sini ada Chart 1 Tahun, Streak, dll.", color="gray", font_family="Outfit")
-        ], scroll=ft.ScrollMode.AUTO)
+            ft.Text(L10n.get("home", "title"), size=30, font_family="Outfit-Bold"),
+            ft.Text(L10n.get("home", "desc"), font_family="Outfit", color="gray")
+        ])
