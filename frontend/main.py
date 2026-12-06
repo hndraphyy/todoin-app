@@ -1,8 +1,10 @@
 import flet as ft
 from src.utils.theme import APP_THEME
+from src.utils.constants import COLOR_BG_PRIMARY
 from src.components.sidebar import ModernSidebar
 from src.views.home_view import HomeView
 from src.views.task_view import TaskView
+
 
 def main(page: ft.Page):
     page.title = "Todoin App"
@@ -14,6 +16,7 @@ def main(page: ft.Page):
     page.window.min_width = 600
     page.window.min_height = 400
     page.padding = 0
+    page.bgcolor = COLOR_BG_PRIMARY
 
     page.fonts = {
         "Outfit": "assets/fonts/Outfit-Regular.ttf",

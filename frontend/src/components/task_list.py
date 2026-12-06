@@ -3,22 +3,42 @@ from src.components.task_item import TaskItem
 from src.services.api_client import get_tasks
 
 class TaskListArea(ft.Container):
-    def __init__(self, on_edit, on_delete): # Terima callback
+    def __init__(self, on_edit, on_delete):
         super().__init__()
         self.expand = True
         self.on_edit = on_edit
         self.on_delete = on_delete
         
         self.list_views = [ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)]
+        
+        self.tab_colors = [ft.Colors.BLACK, ft.Colors.GREEN, ft.Colors.AMBER_700, ft.Colors.RED]
+        self.tab_bar = ft.TabBar(
+            indicator_color=self.tab_colors[0],
+            tabs=[
+                ft.Tab(label=ft.Text("Active", color=ft.Colors.BLACK, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text("Completed", color=ft.Colors.GREEN, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text("Pending", color=ft.Colors.AMBER_700, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text("Overdue", color=ft.Colors.RED, weight=ft.FontWeight.BOLD))
+            ]
+        )
+
         self.tabs = ft.Tabs(
-            selected_index=0, animation_duration=300, length=4, expand=True,
+            selected_index=0, 
+            animation_duration=300, 
+            length=4, 
+            expand=True,
+            on_change=self.on_tab_change,
             content=ft.Column(expand=True, controls=[
-                ft.TabBar(tabs=[ft.Tab(label="Active"), ft.Tab(label="Completed"), ft.Tab(label="Pending"), ft.Tab(label="Overdue")]),
+                self.tab_bar,
                 ft.TabBarView(expand=True, controls=self.list_views)
             ])
         )
         self.content = self.tabs
         self.load_data(update_ui=False)
+
+    def on_tab_change(self, e):
+        self.tab_bar.indicator_color = self.tab_colors[e.control.selected_index]
+        self.tab_bar.update()
 
     def load_data(self, update_ui=True):
         tasks = get_tasks()
@@ -26,7 +46,6 @@ class TaskListArea(ft.Container):
             
         for task in tasks:
             status = task.get("status", "active").lower()
-            # Masukkan callback on_edit dan on_delete ke dalam TaskItem
             item = TaskItem(task, self.on_edit, self.on_delete) 
             
             if status == "active": self.list_views[0].controls.append(item)

@@ -155,6 +155,7 @@ func DeleteTask(c *fiber.Ctx) error {
   return c.Status(404).JSON(fiber.Map{"error": "Task tidak ditemukan"})
  }
 
- config.DB.Delete(&task)
+ // TAMBAHKAN .Unscoped() DI SINI
+ config.DB.Unscoped().Delete(&task) 
  return c.JSON(fiber.Map{"message": "Task berhasil dihapus"})
 }

@@ -1,5 +1,5 @@
 import flet as ft
-from src.utils.constants import HEIGHT_INPUT, COLOR_PRIMARY, COLOR_RED
+from src.utils.constants import HEIGHT_INPUT, COLOR_PRIMARY, COLOR_BG_PRIMARY
 from src.components.task_filter import TaskFilterBar
 from src.components.task_list import TaskListArea
 from src.components.task_modal import TaskModal
@@ -89,11 +89,10 @@ class TaskView(ft.Container):
             modal=True,
             bgcolor=ft.Colors.WHITE,
             content=ft.Container(
-                width=450, # Lebar modal
+                width=450, 
                 content=ft.Column(
                     controls=[
-                        ft.Container(height=10), # Spasi atas
-                        # Ikon X Besar di Tengah
+                        ft.Container(height=10), 
                         ft.Container(
                             content=ft.Icon(ft.Icons.CLOSE, size=60, color=ft.Colors.WHITE),
                             width=100, height=100,
@@ -101,7 +100,6 @@ class TaskView(ft.Container):
                             border_radius=50,
                             alignment=ft.Alignment.CENTER,
                         ),
-                        # Teks Konfirmasi
                         ft.Text(
                             f"Are you sure you want to delete\n'{task_data['title']}'?",
                             font_family="Outfit",
