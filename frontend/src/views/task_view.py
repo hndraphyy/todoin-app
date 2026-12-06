@@ -17,7 +17,21 @@ class TaskView(ft.Container):
         
         self.header = ft.Row([
             ft.Text(L10n.get("task_view", "title"), size=30, font_family="Outfit-Bold"),
-            ft.Button(L10n.get("task_view", "add_btn"), icon=ft.Icons.ADD, bgcolor=COLOR_PRIMARY, color="white", height=HEIGHT_INPUT, on_click=self.open_add_modal)
+            ft.Button(
+                L10n.get("task_view", "add_btn"),
+                icon=ft.Icons.ADD,
+                bgcolor=COLOR_PRIMARY,
+                color="white",
+                height=HEIGHT_INPUT,
+                on_click=self.open_add_modal,
+                style=ft.ButtonStyle(
+                    shape=ft.RoundedRectangleBorder(radius=9), 
+                    side=ft.BorderSide(width=0, color="transparent"), 
+                    elevation=2, 
+                    shadow_color=ft.Colors.BLACK_26, 
+                ),
+            )
+
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
         self.header.margin = ft.Margin.only(bottom=30)
 
