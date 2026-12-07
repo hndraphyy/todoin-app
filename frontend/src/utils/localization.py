@@ -3,10 +3,10 @@ TRANSLATIONS = {
         "sidebar": {"dashboard": "Dashboard", "tasks": "Tasks List", "exit": "Exit App", "lang": "Language"},
         "filter": {"search": "Search by task...", "priority": "All Priorities", "date": "mm/dd/yyyy"},
         "task_view": {"title": "Tasks List", "add_btn": "Add Task"},
-        "task_list": {"active": "Task Active", "completed": "Task Completed", "pending": "Task Pending", "overdue": "Task Overdue"},
+        "task_list": {"active": "Active", "completed": "Completed", "pending": "Pending", "overdue": "Overdue"},
         "task_item": {
             "deadline": "Deadline:", "no_deadline": "No Deadline", 
-            "hold": "Hold Task", "detail": "Detail", "edit": "Edit", "delete": "Delete",
+            "detail": "Detail", "edit": "Edit", "delete": "Delete",
             "hold": "Hold/Pending", "mark_active": "Mark as Active",
         },
         "form": {
@@ -23,12 +23,19 @@ TRANSLATIONS = {
             "lbl_prio": "Priority", "lbl_status": "Status", "lbl_deadline": "Deadline", "btn_close": "Close"
         },
         "delete": {"ask": "Are you sure you want to delete", "btn_cancel": "Cancel", "btn_delete": "Delete"},
-        "home": {"title": "Dashboard", "desc": "Charts and Statistics will be displayed here."},
         "dashboard": {
             "title": "Dashboard", "desc": "Your productivity summary this year.",
             "streak": "Current Streak", "days": "Days",
             "completion": "Completion Rate", "total": "Total Tasks",
-            "today_tasks": "Tasks Due Today"
+            "overdue_tasks": "Overdue Tasks",
+            "chart_title": "1 Year Activity (Completed Tasks)",
+            "status_dist_title": "Status Distribution",
+            "no_tasks": "No tasks yet",
+            "priority_title": "Priority Breakdown",
+            "high_priority": "High Priority", "medium_priority": "Medium Priority", "low_priority": "Low Priority",
+            "today_focus": "Today's Focus",
+            "no_tasks_today": "No tasks due today. Enjoy your day!",
+            "completed_lbl": "Completed"
         },
     },
     "id": {
@@ -38,7 +45,7 @@ TRANSLATIONS = {
         "task_list": {"active": "Aktif", "completed": "Selesai", "pending": "Tertunda", "overdue": "Terlewat"},
         "task_item": {
             "deadline": "Tenggat:", "no_deadline": "Tanpa Tenggat", 
-            "hold": "Tunda Tugas", "detail": "Detail", "edit": "Ubah", "delete": "Hapus",
+            "detail": "Detail", "edit": "Ubah", "delete": "Hapus",
             "hold": "Tunda", "mark_active": "Tandai Aktif",
         },
         "form": {
@@ -55,12 +62,19 @@ TRANSLATIONS = {
             "lbl_prio": "Prioritas", "lbl_status": "Status", "lbl_deadline": "Tenggat", "btn_close": "Tutup"
         },
         "delete": {"ask": "Yakin ingin menghapus", "btn_cancel": "Batal", "btn_delete": "Hapus"},
-        "home": {"title": "Dasbor", "desc": "Grafik dan Statistik akan ditampilkan di sini."},
         "dashboard": {
             "title": "Dasbor", "desc": "Ringkasan produktivitasmu tahun ini.",
             "streak": "Rentetan Hari", "days": "Hari",
             "completion": "Tingkat Selesai", "total": "Total Tugas",
-            "today_tasks": "Tugas Hari Ini"
+            "overdue_tasks": "Tugas Terlewat",
+            "chart_title": "Aktivitas 1 Tahun (Tugas Selesai)",
+            "status_dist_title": "Distribusi Status",
+            "no_tasks": "Belum ada tugas",
+            "priority_title": "Rincian Prioritas",
+            "high_priority": "Prioritas Tinggi", "medium_priority": "Prioritas Sedang", "low_priority": "Prioritas Rendah",
+            "today_focus": "Fokus Hari Ini",
+            "no_tasks_today": "Tidak ada tugas hari ini. Selamat beraktivitas!",
+            "completed_lbl": "Selesai"
         },
     }
 }

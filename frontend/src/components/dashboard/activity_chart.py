@@ -1,7 +1,7 @@
 import flet as ft
 import flet_charts as fch
 from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
-
+from src.utils.localization import L10n # <-- TAMBAHKAN INI
 
 class ActivityChart(ft.Container):
     def __init__(self, chart_data, col=None):
@@ -185,7 +185,7 @@ class ActivityChart(ft.Container):
                             size=22,
                         ),
                         ft.Text(
-                            "1 Year Activity (Completed Tasks)",
+                            L10n.get("dashboard", "chart_title"), # <-- L10n
                             font_family="Outfit-Bold",
                             size=18,
                         ),
@@ -203,16 +203,13 @@ class ActivityChart(ft.Container):
         if total_points == 0:
             return
 
-        # Gunakan lebar asli dari on_size_change (atau fallback jika belum terpicu)
         box_w = self.actual_box_width if self.actual_box_width > 0 else max(200.0, (self.page.width - 380) * (2 / 3))
         plot_start_x = float(self.left_axis_width)
         plot_width = max(10.0, box_w - plot_start_x - 8.0)
 
-        # Kunci posisi garis agar tetap di dalam area plot (Jan sampai Dec)
         cursor_x = max(plot_start_x, min(plot_start_x + plot_width, e.local_position.x))
         rel_x = cursor_x - plot_start_x
 
-        # Hitung bulan terdekat (Desember pasti terjangkau penuh)
         if total_points == 1:
             nearest_idx = 0
         else:
@@ -223,13 +220,12 @@ class ActivityChart(ft.Container):
         month_str = item.get("month", "")[:3]
         count = item.get("completed", 0)
 
-        self.tooltip_text.value = f"{month_str}: {count} Completed"
+        # <-- L10n untuk Tooltip
+        self.tooltip_text.value = f"{month_str}: {count} {L10n.get('dashboard', 'completed_lbl')}"
 
-        # Geser garis lurus mengikuti kursor
         self.hover_line.left = cursor_x
         self.hover_line.visible = True
 
-        # Atur posisi tooltip agar tidak terpotong di ujung kanan (bulan Nov/Dec)
         tooltip_est_width = 135.0
         if cursor_x + 12 + tooltip_est_width > box_w:
             self.hover_tooltip.left = max(plot_start_x, cursor_x - tooltip_est_width - 10)
