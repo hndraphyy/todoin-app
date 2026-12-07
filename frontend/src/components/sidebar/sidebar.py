@@ -23,7 +23,7 @@ class ModernSidebar(ft.Container):
             margin=ft.Margin.only(bottom=20)
         )
         
-        self.menu_data = [(ft.Icons.DASHBOARD_OUTLINED, L10n.get("sidebar", "dashboard")), (ft.Icons.LIST, L10n.get("sidebar", "tasks"))]
+        self.menu_data = [(ft.Icons.DASHBOARD_OUTLINED, L10n.get("sidebar", "dashboard")), (ft.Icons.LIST, L10n.get("sidebar", "tasks")), (ft.Icons.SETTINGS_OUTLINED, L10n.get("sidebar", "settings"))]
         self.nav_items = []
         
         for i, (icon, text) in enumerate(self.menu_data):

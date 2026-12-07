@@ -1,6 +1,6 @@
 TRANSLATIONS = {
     "en": {
-        "sidebar": {"dashboard": "Dashboard", "tasks": "Tasks List", "exit": "Exit App", "lang": "Language"},
+        "sidebar": {"dashboard": "Dashboard", "tasks": "Tasks List", "settings": "Settings", "exit": "Exit App", "lang": "Language"},
         "filter": {"search": "Search by task...", "priority": "All Priorities", "date": "mm/dd/yyyy"},
         "task_view": {"title": "Tasks List", "add_btn": "Add Task"},
         "task_list": {"active": "Active", "completed": "Completed", "pending": "Pending", "overdue": "Overdue"},
@@ -37,9 +37,15 @@ TRANSLATIONS = {
             "no_tasks_today": "No tasks due today. Enjoy your day!",
             "completed_lbl": "Completed"
         },
+        "settings": {
+            "title": "Settings", "desc": "Customize your application preferences.",
+            "general": "General Settings", "language": "Application Language",
+            "lang_desc": "Choose the language used in the application.",
+            "save_btn": "Apply Changes", "success": "Language updated successfully!"
+        },
     },
     "id": {
-        "sidebar": {"dashboard": "Dasbor", "tasks": "Daftar Tugas", "exit": "Keluar Aplikasi", "lang": "Bahasa"},
+        "sidebar": {"dashboard": "Dasbor", "tasks": "Daftar Tugas", "settings": "Pengaturan", "exit": "Keluar Aplikasi", "lang": "Bahasa"},
         "filter": {"search": "Cari tugas...", "priority": "Semua Prioritas", "date": "hh/bb/tttt"},
         "task_view": {"title": "Daftar Tugas", "add_btn": "Tambah Tugas"},
         "task_list": {"active": "Aktif", "completed": "Selesai", "pending": "Tertunda", "overdue": "Terlewat"},
@@ -75,6 +81,12 @@ TRANSLATIONS = {
             "today_focus": "Fokus Hari Ini",
             "no_tasks_today": "Tidak ada tugas hari ini. Selamat beraktivitas!",
             "completed_lbl": "Selesai"
+        },
+        "settings": {
+            "title": "Pengaturan", "desc": "Sesuaikan preferensi aplikasi Anda.",
+            "general": "Pengaturan Umum", "language": "Bahasa Aplikasi",
+            "lang_desc": "Pilih bahasa yang digunakan di aplikasi.",
+            "save_btn": "Terapkan Perubahan", "success": "Bahasa berhasil diperbarui!"
         },
     }
 }

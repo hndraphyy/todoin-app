@@ -1,7 +1,7 @@
 import flet as ft
 import flet_charts as fch
 from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
-from src.utils.localization import L10n # <-- TAMBAHKAN INI
+from src.utils.localization import L10n
 
 class ActivityChart(ft.Container):
     def __init__(self, chart_data, col=None):
