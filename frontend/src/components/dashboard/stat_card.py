@@ -25,7 +25,7 @@ class StatCard(ft.Container):
                     content=ft.Icon(
                         icon,
                         size=110,
-                        color=ft.Colors.with_opacity(0.05, "#2D8C64"),
+                        color=ft.Colors.with_opacity(0.10, "#2D8C64"),
                     ),
                 ),
                 # 2. Layer Atas: Konten utama card

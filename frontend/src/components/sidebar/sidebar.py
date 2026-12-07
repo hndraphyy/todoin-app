@@ -66,6 +66,5 @@ class ModernSidebar(ft.Container):
         self.btn_exit.text_control.visible = is_expanded
         self.btn_exit.update()
 
-        # KUNCI PERUBAHAN: Biarkan selalu CENTER, hapus logika if/else
         self.brand_section.content.alignment = ft.MainAxisAlignment.CENTER
         self.brand_section.update()

@@ -9,7 +9,7 @@ from src.views.task_view import TaskView
 def main(page: ft.Page):
     page.title = "Todoin App"
     page.window.width = 1200
-    page.window.height = 800
+    page.window.height = 700
     #page.window.width = 1600
     #page.window.height = 900
     

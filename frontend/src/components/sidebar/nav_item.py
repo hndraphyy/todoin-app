@@ -11,9 +11,10 @@ class NavItem(ft.Container):
         self.animate = ft.Animation(300, ft.AnimationCurve.EASE_OUT)
         
         if exit_style:
-            self.bgcolor = COLOR_RED
-            self.border = ft.Border.all(1, COLOR_RED)
-            text_color = COLOR_WHITE
+            self.bgcolor = ft.Colors.TRANSPARENT
+            #self.border = ft.Border.all(1, COLOR_RED)
+            self.border = None
+            text_color = COLOR_RED
         else:
             self.bgcolor = COLOR_WHITE if is_active else ft.Colors.TRANSPARENT
             text_color = COLOR_PRIMARY if is_active else COLOR_WHITE

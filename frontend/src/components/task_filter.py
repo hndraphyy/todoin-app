@@ -31,7 +31,7 @@ class TaskFilterBar(ft.Container):
             width=160, height=HEIGHT_INPUT,
             border=INPUT_BORDER,
             content_padding=ft.Padding.symmetric(horizontal=15),
-            on_select=self.trigger_filter # <-- Gunakan on_select untuk Dropdown
+            on_select=self.trigger_filter 
         )
 
         self.date_text = ft.Text(L10n.get("filter", "date"), color=COLOR_TEXT_GRAY, font_family="Outfit")
@@ -54,7 +54,6 @@ class TaskFilterBar(ft.Container):
         search_val = self.search_input.value
         priority_val = self.priority_filter.value
         
-        # PENTING: Golang temanmu memfilter berdasarkan huruf kecil ("high", "medium", "low")
         if priority_val and priority_val != "All Priorities":
             priority_val = priority_val.lower()
         else:
