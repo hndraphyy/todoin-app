@@ -4,9 +4,9 @@ from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
 
 
 class ActivityChart(ft.Container):
-    def __init__(self, chart_data):
-        super().__init__()
-        self.expand = 2
+    def __init__(self, chart_data, col=None):
+        super().__init__(col=col)
+        
         self.height = 350
         self.bgcolor = COLOR_WHITE
         self.padding = 20
@@ -73,7 +73,7 @@ class ActivityChart(ft.Container):
         self.bottom_axis_height = 32
         self.actual_box_width = 0.0
 
-        # 1. Grafik dasar (statis, anti-glitch saat hover)
+        # 1. Grafik dasar
         self.line_chart = fch.LineChart(
             expand=True,
             interactive=False,
@@ -117,7 +117,7 @@ class ActivityChart(ft.Container):
             border=ft.Border.all(0, ft.Colors.TRANSPARENT),
         )
 
-        # 2. Garis vertikal crosshair yang mengikuti kursor dengan mulus
+        # 2. Garis vertikal crosshair
         self.hover_line = ft.Container(
             width=1.5,
             top=0,
@@ -127,7 +127,7 @@ class ActivityChart(ft.Container):
             visible=False,
         )
 
-        # 3. Kotak tooltip melayang yang selalu mengikuti posisi kursor
+        # 3. Kotak tooltip
         self.tooltip_text = ft.Text(
             "",
             color=ft.Colors.WHITE,
@@ -150,7 +150,7 @@ class ActivityChart(ft.Container):
             content=self.tooltip_text,
         )
 
-        # 4. GestureDetector untuk melacak kursor
+        # 4. untuk melacak kursor
         self.chart_stack = ft.GestureDetector(
             expand=True,
             on_hover=self.handle_hover,
@@ -165,7 +165,7 @@ class ActivityChart(ft.Container):
             ),
         )
 
-        # Bungkus dengan Container ber-on_size_change agar lebar area chart akurat 100%
+        # Bungkus dengan Container ber-on_size_change
         self.chart_wrapper = ft.Container(
             expand=True,
             on_size_change=self.on_chart_resize,

@@ -1,26 +1,21 @@
 import flet as ft
 from src.utils.localization import L10n
-from src.utils.constants import COLOR_PRIMARY, COLOR_RED
-from src.services.api_client import get_dashboard_stats
+from src.services.api_client import get_dashboard_stats, get_tasks
 
-# Import komponen modular
-from src.components.dashboard.stat_card import StatCard
+from src.components.dashboard.stat_card import StatCardsRow
 from src.components.dashboard.activity_chart import ActivityChart
 from src.components.dashboard.today_tasks import TodayTasks
-
+from src.components.dashboard.status_donut import StatusDonutChart
+from src.components.dashboard.priority_card import PriorityBreakdownCard
 
 class DashboardView(ft.Container):
     def __init__(self):
         super().__init__()
         self.expand = True
-        self.padding = 5
+        self.padding = 10
 
-        # 1. Ambil Data
         stats = get_dashboard_stats()
-
-        # 2. Amankan Data
-        if not stats or not isinstance(stats, dict):
-            stats = {}
+        if not stats or not isinstance(stats, dict): stats = {}
 
         streak = stats.get("current_streak", 0)
         total = stats.get("total_task", 0)
@@ -29,53 +24,38 @@ class DashboardView(ft.Container):
         today_tasks = stats.get("today_tasks", [])
         yearly_chart = stats.get("yearly_chart", [])
 
-        # 3. Susun UI
-        header = ft.Column(
-            [
-                ft.Text(
-                    L10n.get("dashboard", "title"),
-                    size=30,
-                    font_family="Outfit-Bold",
-                ),
-                ft.Text(
-                    L10n.get("dashboard", "desc"),
-                    font_family="Outfit",
-                    color="gray",
-                ),
-            ]
-        )
+        all_tasks = get_tasks()
+        status_counts = {"completed": 0, "active": 0, "pending": 0, "overdue": 0}
+        priority_counts = {"high": 0, "medium": 0, "low": 0}
+        overdue_count = 0
 
-        stat_cards = ft.Row(
-            [
-                StatCard(
-                    L10n.get("dashboard", "streak"),
-                    f"{streak} {L10n.get('dashboard', 'days')}",
-                    ft.Icons.LOCAL_FIRE_DEPARTMENT,
-                    COLOR_RED,
-                ),
-                StatCard(
-                    L10n.get("dashboard", "completion"),
-                    f"{rate}%",
-                    ft.Icons.CHECK_CIRCLE,
-                    ft.Colors.GREEN_500,
-                ),
-                StatCard(
-                    L10n.get("dashboard", "total"),
-                    total,
-                    ft.Icons.LIST_ALT,
-                    COLOR_PRIMARY,
-                ),
-            ],
+        for t in all_tasks:
+            s = t.get("status", "active").lower()
+            p = t.get("priority", "low").lower()
+            if s in status_counts: status_counts[s] += 1
+            if p in priority_counts: priority_counts[p] += 1
+            if s == "overdue": overdue_count += 1
+
+        header = ft.Column([
+            ft.Text(L10n.get("dashboard", "title"), size=30, font_family="Outfit-Bold"),
+            ft.Text(L10n.get("dashboard", "desc"), font_family="Outfit", color="gray"),
+        ])
+
+        stat_cards = StatCardsRow(streak, rate, total, overdue_count)
+
+        # SUSUNAN RESPONSIVE
+        bottom_section = ft.ResponsiveRow(
             spacing=20,
-        )
-
-        bottom_row = ft.Row(
-            height=350,
+            run_spacing=20,
             controls=[
-                ActivityChart(yearly_chart),
-                TodayTasks(today_tasks),
-            ],
-            spacing=20,
+                ActivityChart(yearly_chart, col={"sm": 12, "md": 12, "lg": 12, "xl": 7}),
+                
+                StatusDonutChart(status_counts, col={"sm": 12, "md": 12, "lg": 6, "xl": 5}),
+                
+                TodayTasks(today_tasks, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
+                
+                PriorityBreakdownCard(priority_counts, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
+            ]
         )
 
         self.content = ft.Column(
@@ -84,7 +64,8 @@ class DashboardView(ft.Container):
                 ft.Divider(height=20, color="transparent"),
                 stat_cards,
                 ft.Divider(height=10, color="transparent"),
-                bottom_row,
+                bottom_section,
             ],
             expand=True,
+            scroll=ft.ScrollMode.AUTO
         )

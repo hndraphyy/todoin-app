@@ -8,7 +8,7 @@ from src.views.task_view import TaskView
 
 def main(page: ft.Page):
     page.title = "Todoin App"
-    page.window.width = 1200
+    page.window.width = 1100
     page.window.height = 700
     #page.window.width = 1600
     #page.window.height = 900
@@ -53,7 +53,7 @@ def main(page: ft.Page):
     page.add(layout)
 
     def on_window_resize(e):
-        if page.window.width < 850:
+        if page.window.width < 1002:
             sidebar.set_responsive(is_expanded=False)
         else:
             sidebar.set_responsive(is_expanded=True)

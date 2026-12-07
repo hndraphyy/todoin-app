@@ -1,0 +1,27 @@
+import flet as ft
+from src.utils.constants import COLOR_WHITE
+
+class PriorityBreakdownCard(ft.Container):
+    def __init__(self, priority_data, col=None):
+        super().__init__(col=col)
+        self.bgcolor = COLOR_WHITE
+        self.padding = 20
+        self.border_radius = 12
+        self.height = 350
+        self.shadow = ft.BoxShadow(blur_radius=10, color=ft.Colors.with_opacity(0.05, ft.Colors.BLACK), offset=ft.Offset(0, 4))
+
+        total = sum(priority_data.values()) or 1
+        
+        def make_bar(label, count, color):
+            percent = (count / total)
+            return ft.Column([
+                ft.Row([ft.Text(label, font_family="Outfit-SemiBold", size=14), ft.Text(str(count), font_family="Outfit-Bold", size=14, color=color)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                ft.ProgressBar(value=percent, color=color, bgcolor=ft.Colors.with_opacity(0.1, color), height=8, border_radius=4)
+            ], spacing=5)
+
+        self.content = ft.Column(spacing=15, controls=[
+            ft.Text("Priority Breakdown", font_family="Outfit-Bold", size=18),
+            make_bar("High Priority", priority_data.get("high", 0), ft.Colors.RED_500),
+            make_bar("Medium Priority", priority_data.get("medium", 0), ft.Colors.ORANGE_500),
+            make_bar("Low Priority", priority_data.get("low", 0), ft.Colors.GREEN_500),
+        ])
