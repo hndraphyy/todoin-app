@@ -19,10 +19,10 @@ class TaskListArea(ft.Container):
         self.tab_bar = ft.TabBar(
             indicator_color=self.tab_colors[0],
             tabs=[
-                ft.Tab(label=ft.Text(L10n.get("task_list", "active"), color=ft.Colors.BLUE, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "active"), color=ft.Colors.BLUE_400, weight=ft.FontWeight.BOLD)), 
                 ft.Tab(label=ft.Text(L10n.get("task_list", "completed"), color=COLOR_PRIMARY, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text(L10n.get("task_list", "pending"), color=ft.Colors.AMBER_700, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text(L10n.get("task_list", "overdue"), color=ft.Colors.RED, weight=ft.FontWeight.BOLD))
+                ft.Tab(label=ft.Text(L10n.get("task_list", "pending"), color=ft.Colors.AMBER_400, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "overdue"), color=ft.Colors.RED_400, weight=ft.FontWeight.BOLD))
             ]
         )
 

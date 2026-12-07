@@ -1,6 +1,7 @@
 import flet as ft
 import datetime
-from src.utils.constants import COLOR_PRIMARY, INPUT_BORDER, COLOR_BORDER
+from src.utils.constants import COLOR_PRIMARY
+from src.utils.theme import ThemeManager
 from src.utils.localization import L10n
 
 class TaskModal(ft.AlertDialog):
@@ -11,11 +12,21 @@ class TaskModal(ft.AlertDialog):
         self.task_id = task_data.get("id") if task_data else None
         
         self.modal = True
-        self.bgcolor = ft.Colors.WHITE 
+        self.bgcolor = ThemeManager.get_color("card_bg")
+        
+        text_main = ThemeManager.get_color("text_main")
+        text_gray = ThemeManager.get_color("text_gray")
+        border_color = ThemeManager.get_color("border")
+        
+        # Border dinamis untuk TextField & Dropdown
+        dynamic_input_border = ft.OutlineInputBorder(
+            border_radius=8, 
+            side=ft.BorderSide(width=1, color=border_color)
+        )
         
         # Ubah judul jika sedang edit
         title_key = "title_edit" if task_data else "title_add"
-        self.title = ft.Text(L10n.get("form", title_key), font_family="Outfit-Bold", size=22)
+        self.title = ft.Text(L10n.get("form", title_key), font_family="Outfit-Bold", size=22, color=text_main)
 
         HALF_WIDTH = 260 
         self.selected_date = None
@@ -23,11 +34,11 @@ class TaskModal(ft.AlertDialog):
 
         # Form Input (Isi otomatis jika edit)
         self.title_input = ft.TextField(
-            label=L10n.get("form", "input_title"), border=INPUT_BORDER, autofocus=True, text_style=ft.TextStyle(font_family="Outfit"),
+            label=L10n.get("form", "input_title"), border=dynamic_input_border, autofocus=True, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("title", "") if task_data else ""
         )
         self.desc_input = ft.TextField(
-            label=L10n.get("form", "input_desc"), multiline=True, min_lines=3, max_lines=5, border=INPUT_BORDER, text_style=ft.TextStyle(font_family="Outfit"),
+            label=L10n.get("form", "input_desc"), multiline=True, min_lines=3, max_lines=5, border=dynamic_input_border, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("description", "") if task_data else ""
         )
         self.priority_dropdown = ft.Dropdown(
@@ -37,7 +48,7 @@ class TaskModal(ft.AlertDialog):
                 ft.DropdownOption(key="Medium", text=L10n.get("form", "prio_med")), 
                 ft.DropdownOption(key="Low", text=L10n.get("form", "prio_low"))
             ],
-            border=INPUT_BORDER, text_style=ft.TextStyle(font_family="Outfit"),
+            border=dynamic_input_border, text_style=ft.TextStyle(font_family="Outfit"),
             value=task_data.get("priority", "").capitalize() if task_data else None
         )
         
@@ -57,22 +68,23 @@ class TaskModal(ft.AlertDialog):
             except Exception:
                 pass
 
-        self.date_text = ft.Text(date_display, color="black" if self.selected_date else "gray", font_family="Outfit", size=14)
+        self.date_text = ft.Text(date_display, color=text_main if self.selected_date else text_gray, font_family="Outfit", size=14)
         self.date_btn = ft.Container(
-            content=ft.Row([self.date_text, ft.Icon(ft.Icons.CALENDAR_MONTH, color="gray", size=18)]),
-            padding=15, border=ft.Border.all(1, COLOR_BORDER), border_radius=8, on_click=self.open_date_picker, width=HALF_WIDTH 
+            content=ft.Row([self.date_text, ft.Icon(ft.Icons.CALENDAR_MONTH, color=text_gray, size=18)]),
+            padding=15, border=ft.Border.all(1, border_color), border_radius=8, on_click=self.open_date_picker, width=HALF_WIDTH 
         )
         
-        self.time_text = ft.Text(time_display, color="black" if self.selected_time else "gray", font_family="Outfit", size=14)
+        self.time_text = ft.Text(time_display, color=text_main if self.selected_time else text_gray, font_family="Outfit", size=14)
         self.time_btn = ft.Container(
-            content=ft.Row([self.time_text, ft.Icon(ft.Icons.ACCESS_TIME, color="gray", size=18)]),
-            padding=15, border=ft.Border.all(1, COLOR_BORDER), border_radius=8, on_click=self.open_time_picker, width=HALF_WIDTH 
+            content=ft.Row([self.time_text, ft.Icon(ft.Icons.ACCESS_TIME, color=text_gray, size=18)]),
+            padding=15, border=ft.Border.all(1, border_color), border_radius=8, on_click=self.open_time_picker, width=HALF_WIDTH 
         )
         datetime_row = ft.Row([self.date_btn, self.time_btn], spacing=20)
         
         # Tombol Aksi
         cancel_btn = ft.Button(
-            content=ft.Text(L10n.get("form", "btn_cancel"), font_family="Outfit-SemiBold"), bgcolor=ft.Colors.WHITE, color=COLOR_PRIMARY,
+            content=ft.Text(L10n.get("form", "btn_cancel"), font_family="Outfit-SemiBold"), 
+            bgcolor=ThemeManager.get_color("card_bg"), color=COLOR_PRIMARY,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8), side=ft.BorderSide(1, COLOR_PRIMARY)),
             height=45, expand=True, on_click=self.close_modal
         )
@@ -107,8 +119,8 @@ class TaskModal(ft.AlertDialog):
         if e.control.value:
             self.selected_date = e.control.value.astimezone().date()
             self.date_text.value = self.selected_date.strftime("%d %b %Y")
-            self.date_text.color = "black"
-            self.date_btn.border = ft.Border.all(1, COLOR_BORDER) 
+            self.date_text.color = ThemeManager.get_color("text_main")
+            self.date_btn.border = ft.Border.all(1, ThemeManager.get_color("border")) 
             self.date_btn.update()
             self.date_text.update()
 
@@ -116,8 +128,8 @@ class TaskModal(ft.AlertDialog):
         if e.control.value:
             self.selected_time = e.control.value
             self.time_text.value = self.selected_time.strftime("%H:%M")
-            self.time_text.color = "black"
-            self.time_btn.border = ft.Border.all(1, COLOR_BORDER)
+            self.time_text.color = ThemeManager.get_color("text_main")
+            self.time_btn.border = ft.Border.all(1, ThemeManager.get_color("border"))
             self.time_btn.update()
             self.time_text.update()
 
@@ -130,13 +142,16 @@ class TaskModal(ft.AlertDialog):
         if not self.title_input.value or not self.title_input.value.strip():
             self.title_input.error_text = L10n.get("form", "err_title"); self.title_input.border_color = ft.Colors.RED; is_valid = False
         else:
-            self.title_input.error_text = None; self.title_input.border_color = COLOR_BORDER
+            self.title_input.error_text = None; self.title_input.border_color = ThemeManager.get_color("border")
+            
         if not self.priority_dropdown.value:
             self.priority_dropdown.error_text = L10n.get("form", "err_prio"); self.priority_dropdown.border_color = ft.Colors.RED; is_valid = False
         else:
-            self.priority_dropdown.error_text = None; self.priority_dropdown.border_color = COLOR_BORDER
+            self.priority_dropdown.error_text = None; self.priority_dropdown.border_color = ThemeManager.get_color("border")
+            
         if not self.selected_date:
             self.date_btn.border = ft.Border.all(1, ft.Colors.RED); self.date_text.color = ft.Colors.RED; self.date_text.value = L10n.get("form", "err_date"); is_valid = False
+            
         if not self.selected_time:
             self.time_btn.border = ft.Border.all(1, ft.Colors.RED); self.time_text.color = ft.Colors.RED; self.time_text.value = L10n.get("form", "err_time"); is_valid = False
         

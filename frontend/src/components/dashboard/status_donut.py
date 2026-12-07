@@ -1,16 +1,20 @@
 import flet as ft
 import flet_charts as fch
-from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
+from src.utils.constants import COLOR_PRIMARY
+from src.utils.theme import ThemeManager
 from src.utils.localization import L10n
 
 class StatusDonutChart(ft.Container):
     def __init__(self, status_data, col=None):
         super().__init__(col=col)
-        self.bgcolor = COLOR_WHITE
+        self.bgcolor = ThemeManager.get_color("card_bg") 
         self.padding = 20
         self.border_radius = 12
         self.height = 350
         self.shadow = ft.BoxShadow(blur_radius=10, color=ft.Colors.with_opacity(0.05, ft.Colors.BLACK), offset=ft.Offset(0, 4))
+
+        text_main = ThemeManager.get_color("text_main")
+        text_gray = ThemeManager.get_color("text_gray")
 
         colors = {"completed": COLOR_PRIMARY, "active": ft.Colors.BLUE_700, "pending": ft.Colors.ORANGE_700, "overdue": ft.Colors.RED_700}
 
@@ -20,20 +24,18 @@ class StatusDonutChart(ft.Container):
         self.total_tasks = sum(status_data.values())
         self.hovered_index = -1
 
-        self.center_title = ft.Text(str(self.total_tasks), font_family="Outfit-Bold", size=22, color=ft.Colors.BLACK_87)
-        self.center_subtitle = ft.Text(L10n.get("dashboard", "total"), font_family="Outfit", size=11, color=ft.Colors.GREY_600)
+        self.center_title = ft.Text(str(self.total_tasks), font_family="Outfit-Bold", size=22, color=text_main)
+        self.center_subtitle = ft.Text(L10n.get("dashboard", "total"), font_family="Outfit", size=11, color=text_gray)
 
         if self.total_tasks == 0:
             self.sections.append(fch.PieChartSection(value=1, color=ft.Colors.GREY_200, radius=35, title="0%"))
-            # <-- L10n untuk pesan kosong
-            legend_items.append(ft.Text(L10n.get("dashboard", "no_tasks"), font_family="Outfit", color="gray"))
+            legend_items.append(ft.Text(L10n.get("dashboard", "no_tasks"), font_family="Outfit", color=text_gray))
         else:
             for status, count in status_data.items():
                 if count > 0:
                     color = colors.get(status, ft.Colors.GREY_500)
                     percent = int((count / self.total_tasks) * 100)
                     
-                    # <-- Ambil label dari L10n
                     status_label = L10n.get("task_list", status.lower()).capitalize()
 
                     self.section_meta.append({"label": status_label, "count": count, "percent": percent, "color": color})
@@ -41,8 +43,8 @@ class StatusDonutChart(ft.Container):
                     
                     legend_items.append(ft.Row([
                         ft.Container(width=10, height=10, bgcolor=color, border_radius=2),
-                        ft.Text(status_label, font_family="Outfit", size=12),
-                        ft.Text(str(count), font_family="Outfit-Bold", size=12, color="gray"),
+                        ft.Text(status_label, font_family="Outfit", size=12, color=text_main), 
+                        ft.Text(str(count), font_family="Outfit-Bold", size=12, color=text_gray), 
                     ], spacing=8))
 
         self.pie_chart = fch.PieChart(sections=self.sections, sections_space=2, center_space_radius=48, width=190, height=190, on_event=self.on_donut_hover)
@@ -53,8 +55,7 @@ class StatusDonutChart(ft.Container):
         ])
 
         self.content = ft.Column(spacing=10, controls=[
-            # <-- L10n untuk judul
-            ft.Text(L10n.get("dashboard", "status_dist_title"), font_family="Outfit-Bold", size=18),
+            ft.Text(L10n.get("dashboard", "status_dist_title"), font_family="Outfit-Bold", size=18, color=text_main),
             ft.Row(expand=True, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
                 donut_with_center_label,
                 ft.Column(controls=legend_items, alignment=ft.MainAxisAlignment.CENTER, spacing=8, expand=True)
@@ -79,7 +80,7 @@ class StatusDonutChart(ft.Container):
             for sec in self.sections: sec.radius = 35
             self.center_title.value = str(self.total_tasks)
             self.center_title.size = 22
-            self.center_title.color = ft.Colors.BLACK_87
+            self.center_title.color = ThemeManager.get_color("text_main") 
             self.center_subtitle.value = L10n.get("dashboard", "total")
 
         self.pie_chart.update()

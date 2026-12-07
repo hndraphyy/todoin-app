@@ -1,6 +1,7 @@
 import flet as ft
 import flet_charts as fch
-from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
+from src.utils.constants import COLOR_PRIMARY
+from src.utils.theme import ThemeManager # <-- Import ThemeManager
 from src.utils.localization import L10n
 
 class ActivityChart(ft.Container):
@@ -8,7 +9,7 @@ class ActivityChart(ft.Container):
         super().__init__(col=col)
         
         self.height = 350
-        self.bgcolor = COLOR_WHITE
+        self.bgcolor = ThemeManager.get_color("card_bg") # <-- Dinamis
         self.padding = 20
         self.border_radius = 12
         self.shadow = ft.BoxShadow(
@@ -16,6 +17,9 @@ class ActivityChart(ft.Container):
             color=ft.Colors.with_opacity(0.05, ft.Colors.BLACK),
             offset=ft.Offset(0, 4),
         )
+
+        text_gray = ThemeManager.get_color("text_gray")
+        text_main = ThemeManager.get_color("text_main")
 
         self.chart_data = chart_data if chart_data else [{"month": "-", "completed": 0}]
         points = []
@@ -45,7 +49,7 @@ class ActivityChart(ft.Container):
                             month_str,
                             size=12,
                             font_family="Outfit",
-                            color=ft.Colors.GREY_700,
+                            color=text_gray, # <-- Dinamis
                         ),
                     ),
                 )
@@ -62,7 +66,7 @@ class ActivityChart(ft.Container):
                         str(val),
                         size=12,
                         font_family="Outfit",
-                        color=ft.Colors.GREY_700,
+                        color=text_gray, # <-- Dinamis
                     ),
                 ),
             )
@@ -73,7 +77,6 @@ class ActivityChart(ft.Container):
         self.bottom_axis_height = 32
         self.actual_box_width = 0.0
 
-        # 1. Grafik dasar
         self.line_chart = fch.LineChart(
             expand=True,
             interactive=False,
@@ -89,7 +92,7 @@ class ActivityChart(ft.Container):
                     rounded_stroke_cap=True,
                     color=COLOR_PRIMARY,
                     point=fch.ChartCirclePoint(
-                        color=ft.Colors.WHITE,
+                        color=ThemeManager.get_color("card_bg"), # <-- Dinamis
                         radius=4.5,
                         stroke_color=COLOR_PRIMARY,
                         stroke_width=1.8,
@@ -117,7 +120,6 @@ class ActivityChart(ft.Container):
             border=ft.Border.all(0, ft.Colors.TRANSPARENT),
         )
 
-        # 2. Garis vertikal crosshair
         self.hover_line = ft.Container(
             width=1.5,
             top=0,
@@ -127,7 +129,6 @@ class ActivityChart(ft.Container):
             visible=False,
         )
 
-        # 3. Kotak tooltip
         self.tooltip_text = ft.Text(
             "",
             color=ft.Colors.WHITE,
@@ -150,7 +151,6 @@ class ActivityChart(ft.Container):
             content=self.tooltip_text,
         )
 
-        # 4. untuk melacak kursor
         self.chart_stack = ft.GestureDetector(
             expand=True,
             on_hover=self.handle_hover,
@@ -165,7 +165,6 @@ class ActivityChart(ft.Container):
             ),
         )
 
-        # Bungkus dengan Container ber-on_size_change
         self.chart_wrapper = ft.Container(
             expand=True,
             on_size_change=self.on_chart_resize,
@@ -185,9 +184,10 @@ class ActivityChart(ft.Container):
                             size=22,
                         ),
                         ft.Text(
-                            L10n.get("dashboard", "chart_title"), # <-- L10n
+                            L10n.get("dashboard", "chart_title"),
                             font_family="Outfit-Bold",
                             size=18,
+                            color=text_main, # <-- Dinamis
                         ),
                     ],
                 ),
@@ -220,7 +220,6 @@ class ActivityChart(ft.Container):
         month_str = item.get("month", "")[:3]
         count = item.get("completed", 0)
 
-        # <-- L10n untuk Tooltip
         self.tooltip_text.value = f"{month_str}: {count} {L10n.get('dashboard', 'completed_lbl')}"
 
         self.hover_line.left = cursor_x

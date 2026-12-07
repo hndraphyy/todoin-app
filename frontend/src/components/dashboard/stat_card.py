@@ -1,22 +1,26 @@
 import flet as ft
-from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
+from src.utils.constants import COLOR_PRIMARY
+from src.utils.theme import ThemeManager
 from src.utils.localization import L10n
 
 class StatCard(ft.Container):
     def __init__(self, title, value, icon, color, col=None):
         super().__init__(col=col)
-        self.bgcolor = COLOR_WHITE
+        self.bgcolor = ThemeManager.get_color("card_bg")
         self.border_radius = 12
         self.clip_behavior = ft.ClipBehavior.HARD_EDGE
         self.shadow = ft.BoxShadow(blur_radius=10, color=ft.Colors.with_opacity(0.05, ft.Colors.BLACK), offset=ft.Offset(0, 4))
 
+        text_main = ThemeManager.get_color("text_main")
+        text_gray = ThemeManager.get_color("text_gray")
+
         self.content = ft.Stack(controls=[
-            ft.Container(right=-30, bottom=-30, rotate=ft.Rotate(angle=-0.35), content=ft.Icon(icon, size=110, color=ft.Colors.with_opacity(0.10, "#2D8C64"))),
+            ft.Container(right=-30, bottom=-30, rotate=ft.Rotate(angle=-0.35), content=ft.Icon(icon, size=110, color=ft.Colors.with_opacity(0.10, COLOR_PRIMARY))),
             ft.Container(padding=20, content=ft.Row(spacing=15, controls=[
                 ft.Container(content=ft.Icon(icon, color=color, size=30), bgcolor=ft.Colors.with_opacity(0.1, color), padding=15, border_radius=10),
                 ft.Column(controls=[
-                    ft.Text(title, size=14, color=ft.Colors.GREY_600, font_family="Outfit"),
-                    ft.Text(str(value), size=24, font_family="Outfit-Bold"),
+                    ft.Text(title, size=14, color=text_gray, font_family="Outfit"),
+                    ft.Text(str(value), size=24, font_family="Outfit-Bold", color=text_main),
                 ], spacing=2),
             ])),
         ])

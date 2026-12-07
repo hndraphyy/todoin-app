@@ -1,6 +1,5 @@
 import flet as ft
-from src.utils.theme import APP_THEME
-from src.utils.constants import COLOR_BG_PRIMARY
+from src.utils.theme import APP_THEME, APP_DARK_THEME, ThemeManager
 from src.utils.localization import L10n 
 from src.components.sidebar import ModernSidebar
 from src.views.dashboard_view import DashboardView
@@ -14,7 +13,6 @@ def main(page: ft.Page):
     page.window.min_width = 600
     page.window.min_height = 400
     page.padding = 0
-    page.bgcolor = COLOR_BG_PRIMARY
 
     page.fonts = {
         "Outfit": "assets/fonts/Outfit-Regular.ttf",
@@ -27,19 +25,23 @@ def main(page: ft.Page):
         "Outfit-SemiBold": "assets/fonts/Outfit-SemiBold.ttf",
         "Outfit-Thin": "assets/fonts/Outfit-Thin.ttf",
     }
+    
     page.theme = APP_THEME
+    page.dark_theme = APP_DARK_THEME
+    page.theme_mode = ft.ThemeMode.LIGHT
 
     content_area = ft.Container(expand=True, padding=20)
-    
     current_page_index = 0 
     sidebar = None 
 
-    # FUNGSI GANTI BAHASA ---
     def change_language(lang_code):
         L10n.set_lang(lang_code) 
         page.pubsub.send_all("lang_changed")
 
-    # FUNGSI ROUTING HALAMAN ---
+    def change_theme(is_dark):
+        page.theme_mode = ft.ThemeMode.DARK if is_dark else ft.ThemeMode.LIGHT
+        page.pubsub.send_all("theme_changed")
+
     def on_menu_click(index):
         nonlocal current_page_index
         current_page_index = index
@@ -49,16 +51,21 @@ def main(page: ft.Page):
         elif index == 1:
             content_area.content = TaskView()
         elif index == 2:
-            content_area.content = SettingsView(on_language_change=change_language)
+            content_area.content = SettingsView(on_language_change=change_language, on_theme_change=change_theme)
         
         page.update()
 
     async def on_exit_click():
         await page.window.close()
 
-    # FUNGSI RENDER ULANG SAAT BAHASA BERUBAH ---
     def build_layout():
-        nonlocal sidebar 
+        nonlocal sidebar
+        
+        # 1. Update State Global Tema sebelum render UI
+        is_dark = page.theme_mode == ft.ThemeMode.DARK
+        ThemeManager.set_mode(is_dark)
+        page.bgcolor = ThemeManager.get_color("bg_primary")
+
         sidebar = ModernSidebar(on_change_page=on_menu_click, on_exit_app=on_exit_click)
         
         if current_page_index == 0:
@@ -66,7 +73,7 @@ def main(page: ft.Page):
         elif current_page_index == 1:
             content_area.content = TaskView()
         elif current_page_index == 2:
-            content_area.content = SettingsView(on_language_change=change_language)
+            content_area.content = SettingsView(on_language_change=change_language, on_theme_change=change_theme)
 
         layout = ft.Row(controls=[sidebar, content_area], expand=True)
         
@@ -75,19 +82,15 @@ def main(page: ft.Page):
         page.update()
 
     def handle_pubsub_message(msg):
-        if msg == "lang_changed":
+        if msg in ["lang_changed", "theme_changed"]:
             build_layout()
 
     page.pubsub.subscribe(handle_pubsub_message)
-
     build_layout()
 
     def on_window_resize(e):
         if sidebar:
-            if page.window.width < 850:
-                sidebar.set_responsive(is_expanded=False)
-            else:
-                sidebar.set_responsive(is_expanded=True)
+            sidebar.set_responsive(is_expanded=(page.window.width >= 850))
             page.update()
 
     page.on_resize = on_window_resize

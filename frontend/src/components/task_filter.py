@@ -1,7 +1,8 @@
 import asyncio
 import datetime
 import flet as ft
-from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_TEXT_GRAY, COLOR_BG_PRIMARY
+from src.utils.constants import HEIGHT_INPUT
+from src.utils.theme import ThemeManager
 from src.utils.localization import L10n
 
 class TaskFilterBar(ft.Container):
@@ -11,13 +12,16 @@ class TaskFilterBar(ft.Container):
         self.on_filter_change = on_filter_change
         self.selected_date = None
         self.debounce_task = None 
+        
+        text_gray = ThemeManager.get_color("text_gray")
+        border_color = ThemeManager.get_color("border")
 
         self.search_input = ft.TextField(
             hint_text=L10n.get("filter", "search"), 
-            hint_style=ft.TextStyle(color=COLOR_TEXT_GRAY),
+            hint_style=ft.TextStyle(color=text_gray),
             prefix_icon=ft.Icons.SEARCH,
             expand=True, height=HEIGHT_INPUT,
-            border=INPUT_BORDER,
+            border=ft.OutlineInputBorder(border_radius=8, side=ft.BorderSide(width=1, color=border_color)),
             content_padding=ft.Padding.symmetric(horizontal=15),
             on_change=self.on_search_change 
         )
@@ -31,33 +35,30 @@ class TaskFilterBar(ft.Container):
                 ft.DropdownOption(key="Low", text=L10n.get("form", "prio_low")),             
             ],
             width=160, height=HEIGHT_INPUT,
-            border=INPUT_BORDER,
+            border=ft.OutlineInputBorder(border_radius=8, side=ft.BorderSide(width=1, color=border_color)),
             content_padding=ft.Padding.symmetric(horizontal=15),
             on_select=self.trigger_filter 
         )
 
-        self.date_text = ft.Text(L10n.get("filter", "date"), color=COLOR_TEXT_GRAY, font_family="Outfit")
+        self.date_text = ft.Text(L10n.get("filter", "date"), color=text_gray, font_family="Outfit")
         
         self.date_btn = ft.Container(
             content=ft.Row(
-                [self.date_text, ft.Icon(ft.Icons.CALENDAR_MONTH_OUTLINED, color=COLOR_TEXT_GRAY, size=20)],
+                [self.date_text, ft.Icon(ft.Icons.CALENDAR_MONTH_OUTLINED, color=text_gray, size=20)],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN
             ),
             width=160, height=HEIGHT_INPUT,
             padding=ft.Padding.symmetric(horizontal=15),
-            border=ft.Border.all(1, COLOR_BORDER),
-            border_radius=8, bgcolor=COLOR_BG_PRIMARY,
+            border=ft.Border.all(1, border_color),
+            border_radius=8, bgcolor=ThemeManager.get_color("input_bg"),
             on_click=self.open_date_picker, 
         )
 
         self.content = ft.Row([self.search_input, self.priority_filter, self.date_btn])
 
     def on_search_change(self, e):
-        # ulang waktu jika user masih mengetik
         if self.debounce_task and not self.debounce_task.done():
             self.debounce_task.cancel()
-        
-        # mulai timer baru
         self.debounce_task = asyncio.create_task(self._debounced_search())
 
     async def _debounced_search(self):
@@ -65,7 +66,7 @@ class TaskFilterBar(ft.Container):
             await asyncio.sleep(0.5)
             self.trigger_filter(None)
         except asyncio.CancelledError:
-            pass  # abaikan jika dibatalkan oleh ketikan berikutnya
+            pass
 
     def trigger_filter(self, e):
         search_val = self.search_input.value
@@ -96,6 +97,6 @@ class TaskFilterBar(ft.Container):
         if e.control.value:
             self.selected_date = e.control.value
             self.date_text.value = e.control.value.strftime("%m/%d/%Y")
-            self.date_text.color = "black"
+            self.date_text.color = ThemeManager.get_color("text_main")
             self.date_text.update()
             self.trigger_filter(None)

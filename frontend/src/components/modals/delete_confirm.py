@@ -1,5 +1,6 @@
 import flet as ft
-from src.utils.constants import COLOR_PRIMARY, COLOR_RED, COLOR_WHITE
+from src.utils.constants import COLOR_PRIMARY, COLOR_RED
+from src.utils.theme import ThemeManager
 from src.services.api_client import delete_task
 from src.utils.localization import L10n
 
@@ -10,18 +11,19 @@ class DeleteConfirmModal(ft.AlertDialog):
         self.on_success_delete = on_success_delete
         
         self.modal = True
-        self.bgcolor = ft.Colors.WHITE
+        self.bgcolor = ThemeManager.get_color("card_bg")
+        text_main = ThemeManager.get_color("text_main")
         
         delete_btn = ft.Button(
             content=ft.Text(L10n.get("delete", "btn_delete"), font_family="Outfit-SemiBold"),
-            bgcolor=COLOR_RED, color=COLOR_WHITE,
+            bgcolor=COLOR_RED, color=ft.Colors.WHITE,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8)),
             height=45, expand=True, on_click=self.confirm_delete
         )
 
         cancel_btn = ft.Button(
             content=ft.Text(L10n.get("delete", "btn_cancel"), font_family="Outfit-SemiBold"),
-            bgcolor=COLOR_WHITE, color=COLOR_PRIMARY,
+            bgcolor=ThemeManager.get_color("card_bg"), color=COLOR_PRIMARY,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8), side=ft.BorderSide(1, COLOR_PRIMARY)),
             height=45, expand=True, on_click=self.close_modal
         )
@@ -34,13 +36,13 @@ class DeleteConfirmModal(ft.AlertDialog):
                 controls=[
                     ft.Container(height=10), 
                     ft.Container(
-                        content=ft.Icon(ft.Icons.CLOSE, size=60, color=COLOR_WHITE),
+                        content=ft.Icon(ft.Icons.CLOSE, size=60, color=ft.Colors.WHITE),
                         width=100, height=100, bgcolor=COLOR_RED,
                         border_radius=50, alignment=ft.Alignment.CENTER,
                     ),
                     ft.Text(
                         f"{ask_text}\n'{task_data['title']}'?",
-                        font_family="Outfit", size=18, text_align=ft.TextAlign.CENTER, color="black"
+                        font_family="Outfit", size=18, text_align=ft.TextAlign.CENTER, color=text_main
                     ),
                     ft.Container(height=10),
                 ],

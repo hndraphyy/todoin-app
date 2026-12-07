@@ -1,17 +1,21 @@
 import flet as ft
 import datetime
-from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
+from src.utils.constants import COLOR_PRIMARY
+from src.utils.theme import ThemeManager 
 from src.utils.helpers import format_iso_to_local_date
 from src.utils.localization import L10n
 
 class TaskItem(ft.Container):
-    # Tambahkan parameter on_status_change
     def __init__(self, task_data, on_edit, on_delete, on_detail, on_status_change): 
         super().__init__()
         self.task_data = task_data
         self.padding = 15
         self.border_radius = 10
-        self.bgcolor = COLOR_WHITE 
+        
+        # Dinamis Background & Border
+        self.bgcolor = ThemeManager.get_color("card_bg") 
+        self.border = ft.Border.all(1, ThemeManager.get_color("border"))
+        
         self.shadow = ft.BoxShadow(
             spread_radius=0, blur_radius=10,
             color=ft.Colors.with_opacity(0.08, ft.Colors.BLACK),
@@ -21,19 +25,20 @@ class TaskItem(ft.Container):
         
         priority = task_data.get("priority", "low").lower()
         status = task_data.get("status", "active").lower()
+        is_dark = ThemeManager.is_dark()
         
-        # --- LOGIKA WARNA BADGE ---
+        # --- LOGIKA WARNA BADGE (Menyesuaikan Mode Gelap) ---
         if priority == "high":
-            text_color = ft.Colors.RED_700
+            text_color = ft.Colors.RED_300 if is_dark else ft.Colors.RED_700
             bg_color = ft.Colors.with_opacity(0.15, ft.Colors.RED)
         elif priority == "medium":
-            text_color = ft.Colors.ORANGE_800
+            text_color = ft.Colors.ORANGE_300 if is_dark else ft.Colors.ORANGE_800
             bg_color = ft.Colors.with_opacity(0.15, ft.Colors.ORANGE)
         elif priority == "low":
-            text_color = COLOR_PRIMARY
+            text_color = ft.Colors.GREEN_300 if is_dark else COLOR_PRIMARY
             bg_color = ft.Colors.with_opacity(0.15, COLOR_PRIMARY)
         else:
-            text_color = ft.Colors.GREY_700
+            text_color = ft.Colors.GREY_400 if is_dark else ft.Colors.GREY_700
             bg_color = ft.Colors.with_opacity(0.15, ft.Colors.GREY)
 
         # --- LOGIKA WARNA DEADLINE ---
@@ -41,25 +46,22 @@ class TaskItem(ft.Container):
         
         if deadline_date_obj:
             today = datetime.date.today()
-            deadline_color = ft.Colors.RED_600 if deadline_date_obj <= today else COLOR_PRIMARY
+            deadline_color = ft.Colors.RED_400 if deadline_date_obj <= today else (ft.Colors.GREEN_400 if is_dark else COLOR_PRIMARY)
         else:
-            deadline_color = ft.Colors.GREY_600
+            deadline_color = ft.Colors.GREY_500 if is_dark else ft.Colors.GREY_600
 
         # --- LOGIKA TOMBOL PENDING/ACTIVE ---
-        # Jika completed atau overdue, jangan tampilkan tombol hold/pending
         if status in ["completed", "overdue"]:
-            status_btn = ft.Container(width=0, height=0) # Sembunyikan
+            status_btn = ft.Container(width=0, height=0) 
         elif status == "pending":
-            # Jika pending, tampilkan tombol Play untuk balik ke Active
             status_btn = ft.IconButton(
                 icon=ft.Icons.PLAY_CIRCLE_OUTLINE, 
-                icon_color=COLOR_PRIMARY, 
+                icon_color=ft.Colors.GREEN_400 if is_dark else COLOR_PRIMARY, 
                 icon_size=24,
                 tooltip=L10n.get("task_item", "mark_active"), 
                 on_click=lambda e: on_status_change(task_data, "active")
             )
         else:
-            # Jika active, tampilkan tombol Pause untuk jadi Pending
             status_btn = ft.IconButton(
                 icon=ft.Icons.PAUSE_CIRCLE_OUTLINE, 
                 icon_color=ft.Colors.ORANGE_400, 
@@ -78,32 +80,32 @@ class TaskItem(ft.Container):
                     margin=ft.Margin.symmetric(horizontal=20)
                 ),
                 ft.Column([
-                    ft.Text(task_data.get("title", ""), font_family="Outfit-SemiBold", size=16),
+                    ft.Text(task_data.get("title", ""), font_family="Outfit-SemiBold", size=16, color=ThemeManager.get_color("text_main")),
                     ft.Row([
                         ft.Icon(ft.Icons.ACCESS_TIME, color=deadline_color, size=18),
                         ft.Text(formatted_deadline, font_family="Outfit-SemiBold", size=16, color=deadline_color),
                     ], spacing=5),
                 ], expand=True, spacing=2),
                 
-                # Checkbox Dinamis
                 ft.Checkbox(
                     label="", 
                     value=(status == "completed"),
                     on_change=lambda e: on_status_change(task_data, "completed" if e.control.value else "active")
                 ),
                 
-                # Tombol Pending/Active yang sudah dinamis
                 status_btn,
                 
                 ft.PopupMenuButton(
-                    icon=ft.Icons.MORE_VERT, icon_color=ft.Colors.GREY_700, bgcolor=ft.Colors.WHITE,
+                    icon=ft.Icons.MORE_VERT, 
+                    icon_color=ThemeManager.get_color("text_gray"),
+                    bgcolor=ThemeManager.get_color("card_bg"),
                     items=[
                         ft.PopupMenuItem(
-                            content=ft.Row([ft.Icon(ft.Icons.INFO_OUTLINE, color=ft.Colors.BLACK_87), ft.Text(L10n.get("task_item", "detail"))]),
+                            content=ft.Row([ft.Icon(ft.Icons.INFO_OUTLINE, color=ThemeManager.get_color("text_main")), ft.Text(L10n.get("task_item", "detail"), color=ThemeManager.get_color("text_main"))]),
                             on_click=lambda e: on_detail(task_data)
                         ),
                         ft.PopupMenuItem(
-                            content=ft.Row([ft.Icon(ft.Icons.EDIT_SQUARE, color=ft.Colors.BLACK_87), ft.Text(L10n.get("task_item", "edit"))]),
+                            content=ft.Row([ft.Icon(ft.Icons.EDIT_SQUARE, color=ThemeManager.get_color("text_main")), ft.Text(L10n.get("task_item", "edit"), color=ThemeManager.get_color("text_main"))]),
                             on_click=lambda e: on_edit(task_data)
                         ),
                         ft.PopupMenuItem(

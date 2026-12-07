@@ -1,5 +1,6 @@
 import flet as ft
 from src.utils.constants import HEIGHT_INPUT, COLOR_PRIMARY
+from src.utils.theme import ThemeManager 
 from src.utils.localization import L10n
 from src.components.task_filter import TaskFilterBar
 from src.components.task_list import TaskListArea
@@ -16,7 +17,12 @@ class TaskView(ft.Container):
         self.padding = 10
         
         self.header = ft.Row([
-            ft.Text(L10n.get("task_view", "title"), size=30, font_family="Outfit-Bold"),
+            ft.Text(
+                L10n.get("task_view", "title"), 
+                size=30, 
+                font_family="Outfit-Bold",
+                color=ThemeManager.get_color("text_main")
+            ),
             ft.Button(
                 L10n.get("task_view", "add_btn"),
                 icon=ft.Icons.ADD,
@@ -53,7 +59,6 @@ class TaskView(ft.Container):
         self.list_area.load_data(search=search, priority=priority, date=date)
 
     def handle_status_change(self, task_data, new_status):
-        # print(f"Mengubah status task {task_data['id']} menjadi {new_status}")
         data = {"status": new_status}
         success = update_task(task_data["id"], data)
         if success:

@@ -1,5 +1,6 @@
 import flet as ft
 from src.utils.localization import L10n
+from src.utils.theme import ThemeManager
 from src.services.api_client import get_dashboard_stats, get_tasks
 
 from src.components.dashboard.stat_card import StatCardsRow
@@ -37,23 +38,19 @@ class DashboardView(ft.Container):
             if s == "overdue": overdue_count += 1
 
         header = ft.Column([
-            ft.Text(L10n.get("dashboard", "title"), size=30, font_family="Outfit-Bold"),
-            ft.Text(L10n.get("dashboard", "desc"), font_family="Outfit", color="gray"),
+            ft.Text(L10n.get("dashboard", "title"), size=30, font_family="Outfit-Bold", color=ThemeManager.get_color("text_main")), # <-- Dinamis
+            ft.Text(L10n.get("dashboard", "desc"), font_family="Outfit", color=ThemeManager.get_color("text_gray")), # <-- Dinamis
         ])
 
         stat_cards = StatCardsRow(streak, rate, total, overdue_count)
 
-        # SUSUNAN RESPONSIVE
         bottom_section = ft.ResponsiveRow(
             spacing=20,
             run_spacing=20,
             controls=[
                 ActivityChart(yearly_chart, col={"sm": 12, "md": 12, "lg": 12, "xl": 7}),
-                
                 StatusDonutChart(status_counts, col={"sm": 12, "md": 12, "lg": 6, "xl": 5}),
-                
                 TodayTasks(today_tasks, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
-                
                 PriorityBreakdownCard(priority_counts, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
             ]
         )
