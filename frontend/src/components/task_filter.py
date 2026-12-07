@@ -1,5 +1,6 @@
-import flet as ft
+import asyncio
 import datetime
+import flet as ft
 from src.utils.constants import HEIGHT_INPUT, INPUT_BORDER, COLOR_BORDER, COLOR_TEXT_GRAY, COLOR_BG_PRIMARY
 from src.utils.localization import L10n
 
@@ -9,6 +10,7 @@ class TaskFilterBar(ft.Container):
         self.expand = False 
         self.on_filter_change = on_filter_change
         self.selected_date = None
+        self.debounce_task = None 
 
         self.search_input = ft.TextField(
             hint_text=L10n.get("filter", "search"), 
@@ -17,7 +19,7 @@ class TaskFilterBar(ft.Container):
             expand=True, height=HEIGHT_INPUT,
             border=INPUT_BORDER,
             content_padding=ft.Padding.symmetric(horizontal=15),
-            on_change=self.trigger_filter 
+            on_change=self.on_search_change 
         )
 
         self.priority_filter = ft.Dropdown(
@@ -49,6 +51,21 @@ class TaskFilterBar(ft.Container):
         )
 
         self.content = ft.Row([self.search_input, self.priority_filter, self.date_btn])
+
+    def on_search_change(self, e):
+        # ulang waktu jika user masih mengetik
+        if self.debounce_task and not self.debounce_task.done():
+            self.debounce_task.cancel()
+        
+        # mulai timer baru
+        self.debounce_task = asyncio.create_task(self._debounced_search())
+
+    async def _debounced_search(self):
+        try:
+            await asyncio.sleep(0.5)
+            self.trigger_filter(None)
+        except asyncio.CancelledError:
+            pass  # abaikan jika dibatalkan oleh ketikan berikutnya
 
     def trigger_filter(self, e):
         search_val = self.search_input.value
