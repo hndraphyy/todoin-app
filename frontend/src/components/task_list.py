@@ -1,5 +1,6 @@
 import flet as ft
 from src.components.task_item import TaskItem
+from src.utils.constants import COLOR_PRIMARY
 from src.services.api_client import get_tasks
 from src.utils.localization import L10n
 
@@ -14,12 +15,12 @@ class TaskListArea(ft.Container):
         
         self.list_views = [ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(top=10)) for _ in range(4)]
         
-        self.tab_colors = [ft.Colors.BLACK, ft.Colors.GREEN, ft.Colors.AMBER_700, ft.Colors.RED]
+        self.tab_colors = [ft.Colors.BLUE, COLOR_PRIMARY, ft.Colors.AMBER_700, ft.Colors.RED]
         self.tab_bar = ft.TabBar(
             indicator_color=self.tab_colors[0],
             tabs=[
-                ft.Tab(label=ft.Text(L10n.get("task_list", "active"), color=ft.Colors.BLACK, weight=ft.FontWeight.BOLD)), 
-                ft.Tab(label=ft.Text(L10n.get("task_list", "completed"), color=ft.Colors.GREEN, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "active"), color=ft.Colors.BLUE, weight=ft.FontWeight.BOLD)), 
+                ft.Tab(label=ft.Text(L10n.get("task_list", "completed"), color=COLOR_PRIMARY, weight=ft.FontWeight.BOLD)), 
                 ft.Tab(label=ft.Text(L10n.get("task_list", "pending"), color=ft.Colors.AMBER_700, weight=ft.FontWeight.BOLD)), 
                 ft.Tab(label=ft.Text(L10n.get("task_list", "overdue"), color=ft.Colors.RED, weight=ft.FontWeight.BOLD))
             ]

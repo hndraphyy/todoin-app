@@ -1,6 +1,6 @@
 import flet as ft
 import datetime
-from src.utils.constants import COLOR_WHITE
+from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
 from src.utils.helpers import format_iso_to_local_date
 from src.utils.localization import L10n
 
@@ -30,8 +30,8 @@ class TaskItem(ft.Container):
             text_color = ft.Colors.ORANGE_800
             bg_color = ft.Colors.with_opacity(0.15, ft.Colors.ORANGE)
         elif priority == "low":
-            text_color = ft.Colors.GREEN_800
-            bg_color = ft.Colors.with_opacity(0.15, ft.Colors.GREEN)
+            text_color = COLOR_PRIMARY
+            bg_color = ft.Colors.with_opacity(0.15, COLOR_PRIMARY)
         else:
             text_color = ft.Colors.GREY_700
             bg_color = ft.Colors.with_opacity(0.15, ft.Colors.GREY)
@@ -41,7 +41,7 @@ class TaskItem(ft.Container):
         
         if deadline_date_obj:
             today = datetime.date.today()
-            deadline_color = ft.Colors.RED_600 if deadline_date_obj <= today else ft.Colors.GREEN_600
+            deadline_color = ft.Colors.RED_600 if deadline_date_obj <= today else COLOR_PRIMARY
         else:
             deadline_color = ft.Colors.GREY_600
 
@@ -53,7 +53,7 @@ class TaskItem(ft.Container):
             # Jika pending, tampilkan tombol Play untuk balik ke Active
             status_btn = ft.IconButton(
                 icon=ft.Icons.PLAY_CIRCLE_OUTLINE, 
-                icon_color=ft.Colors.GREEN_400, 
+                icon_color=COLOR_PRIMARY, 
                 icon_size=24,
                 tooltip=L10n.get("task_item", "mark_active"), 
                 on_click=lambda e: on_status_change(task_data, "active")

@@ -76,14 +76,14 @@ class StatCardsRow(ft.ResponsiveRow):
                 L10n.get("dashboard", "streak"), 
                 f"{streak} {L10n.get('dashboard', 'days')}", 
                 ft.Icons.LOCAL_FIRE_DEPARTMENT, 
-                COLOR_RED,
+                COLOR_PRIMARY,
                 col=col_setting 
             ),
             StatCard(
                 L10n.get("dashboard", "completion"), 
                 f"{rate}%", 
                 ft.Icons.CHECK_CIRCLE, 
-                ft.Colors.GREEN_500,
+                COLOR_PRIMARY,
                 col=col_setting
             ),
             StatCard(
@@ -97,7 +97,7 @@ class StatCardsRow(ft.ResponsiveRow):
                 "Overdue Tasks",
                 overdue, 
                 ft.Icons.WARNING_ROUNDED, 
-                ft.Colors.ORANGE_600,
+                COLOR_PRIMARY,
                 col=col_setting
             ),
         ]

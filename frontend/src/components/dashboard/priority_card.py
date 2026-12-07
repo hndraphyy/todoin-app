@@ -1,5 +1,5 @@
 import flet as ft
-from src.utils.constants import COLOR_WHITE
+from src.utils.constants import COLOR_WHITE, COLOR_PRIMARY
 
 class PriorityBreakdownCard(ft.Container):
     def __init__(self, priority_data, col=None):
@@ -21,7 +21,7 @@ class PriorityBreakdownCard(ft.Container):
 
         self.content = ft.Column(spacing=15, controls=[
             ft.Text("Priority Breakdown", font_family="Outfit-Bold", size=18),
-            make_bar("High Priority", priority_data.get("high", 0), ft.Colors.RED_500),
-            make_bar("Medium Priority", priority_data.get("medium", 0), ft.Colors.ORANGE_500),
-            make_bar("Low Priority", priority_data.get("low", 0), ft.Colors.GREEN_500),
+            make_bar("High Priority", priority_data.get("high", 0), ft.Colors.RED_700),
+            make_bar("Medium Priority", priority_data.get("medium", 0), ft.Colors.ORANGE_700),
+            make_bar("Low Priority", priority_data.get("low", 0), COLOR_PRIMARY),
         ])

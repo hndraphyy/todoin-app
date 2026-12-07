@@ -53,7 +53,7 @@ class TaskView(ft.Container):
         self.list_area.load_data(search=search, priority=priority, date=date)
 
     def handle_status_change(self, task_data, new_status):
-        print(f"Mengubah status task {task_data['id']} menjadi {new_status}")
+        # print(f"Mengubah status task {task_data['id']} menjadi {new_status}")
         data = {"status": new_status}
         success = update_task(task_data["id"], data)
         if success:
