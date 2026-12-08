@@ -10,8 +10,8 @@ def main(page: ft.Page):
     page.title = "Todoin App"
     page.window.width = 1200
     page.window.height = 700
-    page.window.min_width = 600
-    page.window.min_height = 400
+    #page.window.min_width = 600
+    #page.window.min_height = 400
     page.padding = 0
 
     page.fonts = {
