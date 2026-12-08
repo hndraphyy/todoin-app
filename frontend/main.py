@@ -1,3 +1,4 @@
+import os 
 import flet as ft
 from src.utils.theme import APP_THEME, APP_DARK_THEME, ThemeManager
 from src.utils.localization import L10n 
@@ -8,11 +9,12 @@ from src.views.settings_view import SettingsView
 
 def main(page: ft.Page):
     page.title = "Todoin App"
-    page.window.width = 1200
+    icon_path = os.path.abspath("assets/icon.png")
+    page.window.icon = icon_path
+    page.window.width = 1000
     page.window.height = 700
-    #page.window.min_width = 600
-    #page.window.min_height = 400
     page.padding = 0
+    page.update()
 
     page.fonts = {
         "Outfit": "assets/fonts/Outfit-Regular.ttf",
@@ -96,4 +98,4 @@ def main(page: ft.Page):
     page.on_resize = on_window_resize
     on_window_resize(None)
 
-ft.run(main)
+ft.run(main, assets_dir="assets")

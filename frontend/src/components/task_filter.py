@@ -15,6 +15,8 @@ class TaskFilterBar(ft.Container):
         
         text_gray = ThemeManager.get_color("text_gray")
         border_color = ThemeManager.get_color("border")
+        
+        input_bg = ThemeManager.get_color("bg_primary") 
 
         self.search_input = ft.TextField(
             hint_text=L10n.get("filter", "search"), 
@@ -23,6 +25,7 @@ class TaskFilterBar(ft.Container):
             expand=True, height=HEIGHT_INPUT,
             border=ft.OutlineInputBorder(border_radius=8, side=ft.BorderSide(width=1, color=border_color)),
             content_padding=ft.Padding.symmetric(horizontal=15),
+            bgcolor=input_bg, 
             on_change=self.on_search_change 
         )
 
@@ -37,6 +40,7 @@ class TaskFilterBar(ft.Container):
             width=160, height=HEIGHT_INPUT,
             border=ft.OutlineInputBorder(border_radius=8, side=ft.BorderSide(width=1, color=border_color)),
             content_padding=ft.Padding.symmetric(horizontal=15),
+            bgcolor=input_bg,
             on_select=self.trigger_filter 
         )
 
@@ -50,7 +54,8 @@ class TaskFilterBar(ft.Container):
             width=160, height=HEIGHT_INPUT,
             padding=ft.Padding.symmetric(horizontal=15),
             border=ft.Border.all(1, border_color),
-            border_radius=8, bgcolor=ThemeManager.get_color("input_bg"),
+            border_radius=8, 
+            bgcolor=input_bg,
             on_click=self.open_date_picker, 
         )
 

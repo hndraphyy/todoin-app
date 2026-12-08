@@ -38,8 +38,8 @@ class DashboardView(ft.Container):
             if s == "overdue": overdue_count += 1
 
         header = ft.Column([
-            ft.Text(L10n.get("dashboard", "title"), size=30, font_family="Outfit-Bold", color=ThemeManager.get_color("text_main")), # <-- Dinamis
-            ft.Text(L10n.get("dashboard", "desc"), font_family="Outfit", color=ThemeManager.get_color("text_gray")), # <-- Dinamis
+            ft.Text(L10n.get("dashboard", "title"), size=30, font_family="Outfit-Bold", color=ThemeManager.get_color("text_main")),
+            ft.Text(L10n.get("dashboard", "desc"), font_family="Outfit", color=ThemeManager.get_color("text_gray")),
         ])
 
         stat_cards = StatCardsRow(streak, rate, total, overdue_count)
@@ -49,9 +49,9 @@ class DashboardView(ft.Container):
             run_spacing=20,
             controls=[
                 ActivityChart(yearly_chart, col={"sm": 12, "md": 12, "lg": 12, "xl": 7}),
-                StatusDonutChart(status_counts, col={"sm": 12, "md": 12, "lg": 6, "xl": 5}),
-                TodayTasks(today_tasks, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
-                PriorityBreakdownCard(priority_counts, col={"sm": 12, "md": 6, "lg": 3, "xl": 6}),
+                StatusDonutChart(status_counts, col={"sm": 12, "md": 12, "lg": 12, "xl": 5}),
+                TodayTasks(today_tasks, col={"sm": 12, "md": 6, "lg": 6, "xl": 6}),
+                PriorityBreakdownCard(priority_counts, col={"sm": 12, "md": 6, "lg": 6, "xl": 6}),
             ]
         )
 
