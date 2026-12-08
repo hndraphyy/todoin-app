@@ -65,7 +65,6 @@ class StatusDonutChart(ft.Container):
     def on_donut_hover(self, e: fch.PieChartEvent):
         if self.total_tasks == 0 or not self.section_meta: return
         
-        # KUNCI PERBAIKANNYA: Tangani jika e.section_index bernilai None
         idx = e.section_index
         if idx is None:
             idx = -1
