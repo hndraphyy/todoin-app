@@ -2,8 +2,12 @@ import os
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
-BASE_URL = os.getenv("BASE_URL", "http://localhost:8080/api")
+try:
+    load_dotenv()
+except Exception:
+    pass 
+
+BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8080/api")
 
 def get_dashboard_stats():
     """Mengambil data statistik & chart dari backend"""

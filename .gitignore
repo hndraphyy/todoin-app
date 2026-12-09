@@ -34,3 +34,12 @@ backend/*.db
 
 # IDE / Editor
 .vscode/
+
+# ==========================================
+# BUILD ARTIFACTS (Jangan di-push ke GitHub!)
+# ==========================================
+build/
+dist/
+*.spec
+frontend/build/
+frontend/dist/

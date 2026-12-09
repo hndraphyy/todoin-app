@@ -16,7 +16,7 @@ class ModernSidebar(ft.Container):
         self.on_change_page = on_change_page
         self.on_exit_app = on_exit_app
 
-        self.brand_logo = ft.Image(src="assets/images/logoBrand.png", width=190, height=130, fit=ft.BoxFit.CONTAIN)
+        self.brand_logo = ft.Image(src="images/logoBrand.png", width=190, height=130, fit=ft.BoxFit.CONTAIN)
         
         self.brand_section = ft.Container(
             content=ft.Row([self.brand_logo], spacing=1, alignment=ft.MainAxisAlignment.CENTER), 
