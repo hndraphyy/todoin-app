@@ -9,48 +9,38 @@ from playsound3 import playsound
 
 # --- DETEKSI PATH CERDAS ---
 if getattr(sys, 'frozen', False):
-    # Jika berjalan sebagai file hasil pyinstaller (executable)
     BASE_DIR = os.path.dirname(sys.executable)
 else:
-    # Jika berjalan sebagai script .py biasa
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Cari Database (Mencoba beberapa kemungkinan lokasi)
+# Cari Database
 possible_db_paths = [
     os.path.join(BASE_DIR, "app", "assets", "todo_app.db"),
     os.path.join(BASE_DIR, "app", "todo_app.db"),
     os.path.join(BASE_DIR, "todo_app.db")
 ]
-
-DB_PATH = None
-for path in possible_db_paths:
-    if os.path.exists(path):
-        DB_PATH = path
-        break
+DB_PATH = next((path for path in possible_db_paths if os.path.exists(path)), None)
 
 # Cari Suara Alarm
 possible_sound_paths = [
     os.path.join(BASE_DIR, "app", "assets", "sounds", "alarm.mp3"),
     os.path.join(BASE_DIR, "sounds", "alarm.mp3")
 ]
+SOUND_PATH = next((path for path in possible_sound_paths if os.path.exists(path)), None)
 
-SOUND_PATH = None
-for path in possible_sound_paths:
-    if os.path.exists(path):
-        SOUND_PATH = path
-        break
-
-# File Log
 LOG_FILE = os.path.join(BASE_DIR, "alarm.log")
 
 def write_log(message):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with open(LOG_FILE, "a") as f:
-        f.write(f"[{timestamp}] {message}\n")
+    try:
+        with open(LOG_FILE, "a") as f:
+            f.write(f"[{timestamp}] {message}\n")
+    except Exception:
+        pass # Abaikan jika gagal menulis log
 
 async def send_notification(title, message, is_urgent=False):
     try:
-        notifier = DesktopNotifier(app_name="Todoin Alarm")
+        notifier = DesktopNotifier(app_name="Todoin App")
         await notifier.send(
             title=title,
             message=message,
@@ -63,12 +53,13 @@ async def send_notification(title, message, is_urgent=False):
 def play_alarm():
     if SOUND_PATH:
         try:
-            playsound(SOUND_PATH)
+            # block=False agar program tidak nunggu suara selesai
+            playsound(SOUND_PATH, block=False) 
             write_log("Suara alarm diputar.")
         except Exception as e:
             write_log(f"Gagal memutar suara: {e}")
     else:
-        write_log("File suara tidak ditemukan di path yang dicari.")
+        write_log("File suara tidak ditemukan.")
 
 def check_deadlines():
     notified_1h = set()
@@ -107,20 +98,31 @@ def check_deadlines():
                 except ValueError:
                     continue
 
+                # Konversi jam deadline ke waktu lokal laptop user (WIB/WITA/WIT)
+                local_deadline = deadline_dt.astimezone()
+                jam_deadline = local_deadline.strftime("%H:%M")
+
                 diff_seconds = (deadline_dt - now).total_seconds()
 
-                # ALARM 1: Kurang 1 Jam
+                # 1. ALARM PERTAMA: Kurang 1 Jam
                 if 3300 <= diff_seconds <= 3600 and task_id not in notified_1h:
                     notified_1h.add(task_id)
                     write_log(f"[ALARM 1 JAM] Tugas: {title}")
-                    asyncio.run(send_notification("⏳ Deadline Kurang 1 Jam!", f"Tugas '{title}' segera berakhir."))
+                    asyncio.run(send_notification(
+                        "⏳ Pengingat Deadline", 
+                        f"Tugas '{title}' akan jatuh tempo dalam 1 jam (Pukul {jam_deadline})."
+                    ))
                     play_alarm()
 
-                # ALARM 2: Tepat Waktu
+                # 2. ALARM KEDUA: Tepat Waktu
                 elif -60 <= diff_seconds <= 30 and task_id not in notified_due:
                     notified_due.add(task_id)
                     write_log(f"[ALARM DEADLINE] Tugas: {title}")
-                    asyncio.run(send_notification("🚨 Waktu Deadline Telah Tiba!", f"Tugas '{title}' sudah melewati batas waktu.", is_urgent=True))
+                    asyncio.run(send_notification(
+                        "🚨 Waktu Deadline Tiba!", 
+                        f"Tugas '{title}' sudah melewati batas waktu. Segera selesaikan atau tandai selesai.",
+                        is_urgent=True
+                    ))
                     play_alarm()
 
         except Exception as e:
