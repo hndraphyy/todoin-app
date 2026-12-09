@@ -1,0 +1,84 @@
+name: Build Cross-Platform Apps
+
+on:
+  push:
+    branches: ["main", "dev", "fe"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build for ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            runner: ubuntu-latest
+            backend_name: todon-backend
+            alarm_name: alarm_daemon
+            flet_target: linux
+          - target: windows
+            runner: windows-latest
+            backend_name: todon-backend.exe
+            alarm_name: alarm_daemon.exe
+            flet_target: windows
+          - target: macos
+            runner: macos-latest
+            backend_name: todon-backend
+            alarm_name: alarm_daemon
+            flet_target: macos
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 1. COMPILE BACKEND GOLANG
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+
+      - name: Build Go Backend
+        run: |
+          cd backend
+          go mod tidy
+          go build -o ${{ matrix.backend_name }} main.go
+          mkdir -p ../frontend/assets
+          cp ${{ matrix.backend_name }} ../frontend/assets/
+
+      # 2. COMPILE ALARM DAEMON (PYTHON)
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies for Alarm
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller desktop-notifier playsound3
+
+      - name: Build Alarm Daemon
+        run: |
+          pyinstaller --onefile alarm_daemon.py
+
+      # 3. BUILD APLIKASI FLET
+      - name: Build Flet App
+        id: flet_build
+        uses: flet-dev/flet-build-action@v1
+        with:
+          target: ${{ matrix.flet_target }}
+          working-directory: frontend
+
+      # 4. KUMPULKAN HASILNYA
+      - name: Upload Flet App
+        uses: actions/upload-artifact@v4
+        with:
+          name: Todoin-App-${{ matrix.target }}
+          path: ${{ steps.flet_build.outputs.archive-path }}
+
+      - name: Upload Alarm Daemon
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alarm-Daemon-${{ matrix.target }}
+          path: dist/${{ matrix.alarm_name }}
