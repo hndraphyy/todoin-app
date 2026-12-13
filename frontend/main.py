@@ -5,9 +5,9 @@ import sys
 import time
 import flet as ft
 from src.components.sidebar import ModernSidebar
-from src.utils.user_prefs import load_prefs, save_prefs
+from src.utils.user_prefs import DEFAULT_ACCENT_COLOR, load_prefs, save_prefs
 from src.utils.localization import L10n
-from src.utils.theme import APP_DARK_THEME, APP_THEME, ThemeManager
+from src.utils.theme import APP_DARK_THEME, APP_THEME, ThemeManager, build_app_theme
 from src.views.dashboard_view import DashboardView
 from src.views.settings_view import SettingsView
 from src.views.task_view import TaskView
@@ -143,6 +143,7 @@ def main(page: ft.Page):
     start_alarm_daemon()
     prefs = load_prefs()
     L10n.set_lang(prefs["lang"])
+    ThemeManager.set_accent_color(prefs["accent_color"])
 
     page.title = "Todoin App"
     page.window.icon = "icon.png"
@@ -174,17 +175,32 @@ def main(page: ft.Page):
         save_prefs(dark_mode=is_dark)
         page.pubsub.send_all("theme_changed")
 
+    def change_accent_color(hex_color):
+        ThemeManager.set_accent_color(hex_color)
+        save_prefs(accent_color=hex_color)
+        page.pubsub.send_all("theme_changed")
+
+    def reset_accent_color():
+        change_accent_color(DEFAULT_ACCENT_COLOR)
+
+    def create_page_content(index):
+        if index == 0:
+            return DashboardView()
+        if index == 1:
+            return TaskView()
+        if index == 2:
+            return SettingsView(
+                on_language_change=change_language,
+                on_theme_change=change_theme,
+                on_accent_change=change_accent_color,
+                on_reset_accent=reset_accent_color,
+            )
+        return DashboardView()
+
     def on_menu_click(index):
         nonlocal current_page_index
         current_page_index = index
-        if index == 0:
-            content_area.content = DashboardView()
-        elif index == 1:
-            content_area.content = TaskView()
-        elif index == 2:
-            content_area.content = SettingsView(
-                on_language_change=change_language, on_theme_change=change_theme
-            )
+        content_area.content = create_page_content(current_page_index)
         page.update()
 
     async def on_exit_click():
@@ -201,21 +217,15 @@ def main(page: ft.Page):
         nonlocal sidebar
         is_dark = page.theme_mode == ft.ThemeMode.DARK
         ThemeManager.set_mode(is_dark)
+        page.theme = build_app_theme(False)
+        page.dark_theme = build_app_theme(True)
         page.bgcolor = ThemeManager.get_color("bg_primary")
         sidebar = ModernSidebar(
             on_change_page=on_menu_click,
             on_exit_app=on_exit_click,
             active_index=current_page_index,
         )
-
-        if current_page_index == 0:
-            content_area.content = DashboardView()
-        elif current_page_index == 1:
-            content_area.content = TaskView()
-        elif current_page_index == 2:
-            content_area.content = SettingsView(
-                on_language_change=change_language, on_theme_change=change_theme
-            )
+        content_area.content = create_page_content(current_page_index)
 
         layout = ft.Row(controls=[sidebar, content_area], expand=True)
         page.controls.clear()

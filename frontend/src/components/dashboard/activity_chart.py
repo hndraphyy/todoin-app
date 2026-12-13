@@ -1,15 +1,15 @@
 import flet as ft
 import flet_charts as fch
-from src.utils.constants import COLOR_PRIMARY
-from src.utils.theme import ThemeManager # <-- Import ThemeManager
+from src.utils.theme import ThemeManager
 from src.utils.localization import L10n
+
 
 class ActivityChart(ft.Container):
     def __init__(self, chart_data, col=None):
         super().__init__(col=col)
-        
+
         self.height = 350
-        self.bgcolor = ThemeManager.get_color("card_bg") # <-- Dinamis
+        self.bgcolor = ThemeManager.get_color("card_bg")
         self.padding = 20
         self.border_radius = 12
         self.shadow = ft.BoxShadow(
@@ -20,6 +20,7 @@ class ActivityChart(ft.Container):
 
         text_gray = ThemeManager.get_color("text_gray")
         text_main = ThemeManager.get_color("text_main")
+        accent = ThemeManager.get_color("primary")
 
         self.chart_data = chart_data if chart_data else [{"month": "-", "completed": 0}]
         points = []
@@ -49,7 +50,7 @@ class ActivityChart(ft.Container):
                             month_str,
                             size=12,
                             font_family="Outfit",
-                            color=text_gray, # <-- Dinamis
+                            color=text_gray,
                         ),
                     ),
                 )
@@ -66,7 +67,7 @@ class ActivityChart(ft.Container):
                         str(val),
                         size=12,
                         font_family="Outfit",
-                        color=text_gray, # <-- Dinamis
+                        color=text_gray,
                     ),
                 ),
             )
@@ -90,19 +91,19 @@ class ActivityChart(ft.Container):
                     prevent_curve_over_shooting=True,
                     stroke_width=2.5,
                     rounded_stroke_cap=True,
-                    color=COLOR_PRIMARY,
+                    color=accent,
                     point=fch.ChartCirclePoint(
-                        color=ThemeManager.get_color("card_bg"), # <-- Dinamis
+                        color=ThemeManager.get_color("card_bg"),
                         radius=4.5,
-                        stroke_color=COLOR_PRIMARY,
+                        stroke_color=accent,
                         stroke_width=1.8,
                     ),
                     below_line_gradient=ft.LinearGradient(
                         begin=ft.Alignment.TOP_CENTER,
                         end=ft.Alignment.BOTTOM_CENTER,
                         colors=[
-                            ft.Colors.with_opacity(0.35, COLOR_PRIMARY),
-                            ft.Colors.with_opacity(0.02, COLOR_PRIMARY),
+                            ft.Colors.with_opacity(0.35, accent),
+                            ft.Colors.with_opacity(0.02, accent),
                         ],
                     ),
                 )
@@ -125,7 +126,7 @@ class ActivityChart(ft.Container):
             top=0,
             bottom=self.bottom_axis_height,
             left=0,
-            bgcolor=ft.Colors.with_opacity(0.55, COLOR_PRIMARY),
+            bgcolor=ft.Colors.with_opacity(0.55, accent),
             visible=False,
         )
 
@@ -180,14 +181,14 @@ class ActivityChart(ft.Container):
                     controls=[
                         ft.Icon(
                             ft.Icons.SHOW_CHART,
-                            color=COLOR_PRIMARY,
+                            color=accent,
                             size=22,
                         ),
                         ft.Text(
                             L10n.get("dashboard", "chart_title"),
                             font_family="Outfit-Bold",
                             size=18,
-                            color=text_main, # <-- Dinamis
+                            color=text_main,
                         ),
                     ],
                 ),

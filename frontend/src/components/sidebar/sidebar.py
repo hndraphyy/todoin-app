@@ -1,5 +1,6 @@
 import flet as ft
 from src.utils.constants import COLOR_BG_TOP, COLOR_BG_BOTTOM, COLOR_PRIMARY, COLOR_WHITE
+from src.utils.theme import ThemeManager
 from src.components.sidebar.nav_item import NavItem
 from src.utils.localization import L10n
 
@@ -9,8 +10,9 @@ class ModernSidebar(ft.Container):
         super().__init__()
 
         self.gradient = ft.LinearGradient(
-            begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
-            colors=[COLOR_BG_TOP, COLOR_BG_BOTTOM]
+            begin=ft.Alignment.TOP_CENTER,
+            end=ft.Alignment.BOTTOM_CENTER,
+            colors=ThemeManager.get_sidebar_gradient_colors(),
         )
         self.padding = ft.Padding.symmetric(horizontal=20, vertical=40)
         self.width = 300
@@ -60,8 +62,8 @@ class ModernSidebar(ft.Container):
             item.update()
 
         e.control.bgcolor = COLOR_WHITE
-        e.control.icon_control.color = COLOR_PRIMARY
-        e.control.text_control.color = COLOR_PRIMARY
+        e.control.icon_control.color = ThemeManager.get_color("primary")
+        e.control.text_control.color = ThemeManager.get_color("primary")
         e.control.update()
 
         self.on_change_page(e.control.index)
