@@ -98,7 +98,7 @@ jobs:
           mkdir -p pkg-deb/usr/share/icons/hicolor/256x256/apps
 
           cp -r frontend/build/linux/* pkg-deb/opt/todoin-app/
-          chmod +x pkg-deb/opt/todoin-app/* || true
+          chmod -R +x pkg-deb/opt/todoin-app/ || true
           cp frontend/assets/icon.png pkg-deb/usr/share/icons/hicolor/256x256/apps/todoin-app.png
 
           MAIN_BIN=$(find pkg-deb/opt/todoin-app -maxdepth 1 -type f -executable ! -name "todon-backend" ! -name "todoin-alarm" -printf "%f\n" | head -n 1)
@@ -108,7 +108,7 @@ jobs:
           Version: 1.0.0
           Architecture: amd64
           Maintainer: Todoin Developer <dev@todoin.app>
-          Depends: libgtk-3-0, libasound2
+          Depends: libgtk-3-0, libasound2, libnotify-bin
           Description: Aplikasi Manajemen Tugas Harian Todoin App
           EOF
 
@@ -129,7 +129,7 @@ jobs:
           # --- Buat Paket .AppImage (Universal Semua Distro: Fedora, Arch, dll) ---
           mkdir -p AppDir/usr/bin
           cp -r frontend/build/linux/* AppDir/usr/bin/
-          chmod +x AppDir/usr/bin/* || true
+          chmod -R +x AppDir/usr/bin/ || true
           cp frontend/assets/icon.png AppDir/todoin-app.png
 
           cat << EOF > AppDir/todoin-app.desktop

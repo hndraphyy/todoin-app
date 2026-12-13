@@ -4,7 +4,6 @@ import subprocess
 import sys
 import time
 import flet as ft
-from notif_listener import main as run_notif_listener
 from src.components.sidebar import ModernSidebar
 from src.utils.localization import L10n
 from src.utils.theme import APP_DARK_THEME, APP_THEME, ThemeManager
@@ -34,6 +33,7 @@ def find_bundled_binary(exe_name: str):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     possible_paths = [
         os.path.join(script_dir, "assets", exe_name),
+        os.path.join(exec_dir, "app", "assets", exe_name),
         os.path.join(exec_dir, "data", "flutter_assets", exe_name),
         os.path.join(exec_dir, "assets", exe_name),
         os.path.join(exec_dir, exe_name),
@@ -140,9 +140,6 @@ def start_alarm_daemon():
 def main(page: ft.Page):
     start_backend()
     start_alarm_daemon()
-
-    # Jalankan listener notifikasi di dalam event loop Flet (aman saat sudah di-build)
-    page.run_task(run_notif_listener)
 
     page.title = "Todoin App"
     page.window.icon = "icon.png"
