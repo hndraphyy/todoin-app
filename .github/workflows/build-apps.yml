@@ -13,18 +13,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: linux
-            runner: ubuntu-22.04
-            backend_name: todon-backend
-            alarm_name: todoin-alarm
-            flet_target: linux
-            go_ldflags: "-s -w"
           - target: windows
             runner: windows-latest
             backend_name: todon-backend.exe
             alarm_name: todoin-alarm.exe
             flet_target: windows
             go_ldflags: "-s -w -H=windowsgui"
+          - target: linux
+            runner: ubuntu-22.04
+            backend_name: todon-backend
+            alarm_name: todoin-alarm
+            flet_target: linux
+            go_ldflags: "-s -w"
           - target: macos
             runner: macos-latest
             backend_name: todon-backend
@@ -86,84 +86,7 @@ jobs:
           working-directory: frontend
 
       # ==========================================
-      # 1. INSTALLER LINUX (.deb & .AppImage)
-      # ==========================================
-      - name: Package Linux Installers (.deb & .AppImage)
-        if: matrix.target == 'linux'
-        run: |
-          # --- Buat Paket .deb (Ubuntu, Mint, Debian, Kali, Pop!_OS) ---
-          mkdir -p pkg-deb/DEBIAN
-          mkdir -p pkg-deb/opt/todoin-app
-          mkdir -p pkg-deb/usr/share/applications
-          mkdir -p pkg-deb/usr/share/icons/hicolor/256x256/apps
-
-          cp -r frontend/build/linux/* pkg-deb/opt/todoin-app/
-          chmod -R +x pkg-deb/opt/todoin-app/ || true
-          cp frontend/assets/icon.png pkg-deb/usr/share/icons/hicolor/256x256/apps/todoin-app.png
-
-          MAIN_BIN=$(find pkg-deb/opt/todoin-app -maxdepth 1 -type f -executable ! -name "todon-backend" ! -name "todoin-alarm" -printf "%f\n" | head -n 1)
-
-          cat << 'EOF' > pkg-deb/DEBIAN/control
-          Package: todoin-app
-          Version: 1.0.0
-          Architecture: amd64
-          Maintainer: Todoin Developer <dev@todoin.app>
-          Depends: libgtk-3-0, libasound2, libnotify-bin
-          Description: Aplikasi Manajemen Tugas Harian Todoin App
-          EOF
-
-          cat << EOF > pkg-deb/usr/share/applications/todoin-app.desktop
-          [Desktop Entry]
-          Type=Application
-          Name=Todoin App
-          Comment=Aplikasi Manajemen Tugas Harian
-          Exec=/opt/todoin-app/${MAIN_BIN}
-          Icon=todoin-app
-          Terminal=false
-          Categories=Utility;Office;
-          StartupWMClass=${MAIN_BIN}
-          EOF
-
-          dpkg-deb --build pkg-deb Todoin-App-Linux.deb
-
-          # --- Buat Paket .AppImage (Universal Semua Distro: Fedora, Arch, dll) ---
-          mkdir -p AppDir/usr/bin
-          cp -r frontend/build/linux/* AppDir/usr/bin/
-          chmod -R +x AppDir/usr/bin/ || true
-          cp frontend/assets/icon.png AppDir/todoin-app.png
-
-          cat << EOF > AppDir/todoin-app.desktop
-          [Desktop Entry]
-          Type=Application
-          Name=Todoin App
-          Exec=${MAIN_BIN}
-          Icon=todoin-app
-          Categories=Utility;
-          EOF
-
-          cat << EOF > AppDir/AppRun
-          #!/bin/bash
-          HERE="\$(dirname "\$(readlink -f "\${0}")")"
-          exec "\${HERE}/usr/bin/${MAIN_BIN}" "\$@"
-          EOF
-          chmod +x AppDir/AppRun
-
-          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
-          chmod +x appimagetool
-          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir Todoin-App-Linux.AppImage
-
-      - name: Upload Linux Installers
-        if: matrix.target == 'linux'
-        uses: actions/upload-artifact@v4
-        with:
-          name: Todoin-App-Linux-Installers
-          path: |
-            Todoin-App-Linux.deb
-            Todoin-App-Linux.AppImage
-          if-no-files-found: error
-
-      # ==========================================
-      # 2. INSTALLER WINDOWS (Next -> Next -> Install)
+      # 1. INSTALLER WINDOWS (Next -> Next -> Install)
       # ==========================================
       - name: Package Windows Setup.exe
         if: matrix.target == 'windows'
@@ -204,6 +127,81 @@ jobs:
           if-no-files-found: error
 
       # ==========================================
+      # 2. INSTALLER LINUX (.deb & .AppImage)
+      # ==========================================
+      - name: Package Linux Installers (.deb & .AppImage)
+        if: matrix.target == 'linux'
+        run: |
+          mkdir -p pkg-deb/DEBIAN
+          mkdir -p pkg-deb/opt/todoin-app
+          mkdir -p pkg-deb/usr/share/applications
+          mkdir -p pkg-deb/usr/share/icons/hicolor/256x256/apps
+
+          cp -r frontend/build/linux/* pkg-deb/opt/todoin-app/
+          chmod -R +x pkg-deb/opt/todoin-app/ || true
+          cp frontend/assets/icon.png pkg-deb/usr/share/icons/hicolor/256x256/apps/todoin-app.png
+
+          MAIN_BIN=$(find pkg-deb/opt/todoin-app -maxdepth 1 -type f -executable ! -name "todon-backend" ! -name "todoin-alarm" -printf "%f\n" | head -n 1)
+
+          cat << 'EOF' > pkg-deb/DEBIAN/control
+          Package: todoin-app
+          Version: 1.0.0
+          Architecture: amd64
+          Maintainer: Todoin Developer <dev@todoin.app>
+          Depends: libgtk-3-0, libasound2, libnotify-bin
+          Description: Aplikasi Manajemen Tugas Harian Todoin App
+          EOF
+
+          cat << EOF > pkg-deb/usr/share/applications/todoin-app.desktop
+          [Desktop Entry]
+          Type=Application
+          Name=Todoin App
+          Comment=Aplikasi Manajemen Tugas Harian
+          Exec=/opt/todoin-app/${MAIN_BIN}
+          Icon=todoin-app
+          Terminal=false
+          Categories=Utility;Office;
+          StartupWMClass=${MAIN_BIN}
+          EOF
+
+          dpkg-deb --build pkg-deb Todoin-App-Linux.deb
+
+          mkdir -p AppDir/usr/bin
+          cp -r frontend/build/linux/* AppDir/usr/bin/
+          chmod -R +x AppDir/usr/bin/ || true
+          cp frontend/assets/icon.png AppDir/todoin-app.png
+
+          cat << EOF > AppDir/todoin-app.desktop
+          [Desktop Entry]
+          Type=Application
+          Name=Todoin App
+          Exec=${MAIN_BIN}
+          Icon=todoin-app
+          Categories=Utility;
+          EOF
+
+          cat << EOF > AppDir/AppRun
+          #!/bin/bash
+          HERE="\$(dirname "\$(readlink -f "\${0}")")"
+          exec "\${HERE}/usr/bin/${MAIN_BIN}" "\$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir Todoin-App-Linux.AppImage
+
+      - name: Upload Linux Installers
+        if: matrix.target == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Todoin-App-Linux-Installers
+          path: |
+            Todoin-App-Linux.deb
+            Todoin-App-Linux.AppImage
+          if-no-files-found: error
+
+      # ==========================================
       # 3. INSTALLER MACOS (.dmg)
       # ==========================================
       - name: Package macOS .dmg
@@ -221,3 +219,35 @@ jobs:
           name: Todoin-App-macOS-Installer
           path: Todoin-App-macOS.dmg
           if-no-files-found: error
+
+  # ==========================================
+  # 4. TERBITKAN LINK DOWNLOAD PUBLIK (RELEASES)
+  # ==========================================
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download All Installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+
+      - name: Create Public Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Todoin App v1.0.${{ github.run_number }}
+          body: |
+            Unduh installer **Todoin App** sesuai sistem operasi Anda di bawah ini:
+            - **Windows**: `Todoin-App-Windows-Setup.exe` *(Klik 2x -> Next -> Install)*
+            - **Linux (Ubuntu/Mint/Debian)**: `Todoin-App-Linux.deb` *(Klik 2x -> Install)*
+            - **Linux (Semua Distro)**: `Todoin-App-Linux.AppImage`
+            - **macOS**: `Todoin-App-macOS.dmg`
+          files: |
+            release-files/Todoin-App-Windows-Installer/Todoin-App-Windows-Setup.exe
+            release-files/Todoin-App-Linux-Installers/Todoin-App-Linux.deb
+            release-files/Todoin-App-Linux-Installers/Todoin-App-Linux.AppImage
+            release-files/Todoin-App-macOS-Installer/Todoin-App-macOS.dmg

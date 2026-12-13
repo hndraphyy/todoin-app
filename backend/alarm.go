@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
-
 	"github.com/gopxl/beep/v2"
 	"github.com/gopxl/beep/v2/mp3"
 	"github.com/gopxl/beep/v2/speaker"
@@ -34,19 +35,30 @@ func getAppDataDir() string {
 }
 
 func findFile(relPaths []string) string {
+	for _, p := range relPaths {
+		if filepath.IsAbs(p) {
+			if _, err := os.Stat(p); err == nil {
+				return p
+			}
+		}
+	}
 	wd, _ := os.Getwd()
 	for _, p := range relPaths {
-		fullPath := filepath.Join(wd, p)
-		if _, err := os.Stat(fullPath); err == nil {
-			return fullPath
+		if !filepath.IsAbs(p) {
+			fullPath := filepath.Join(wd, p)
+			if _, err := os.Stat(fullPath); err == nil {
+				return fullPath
+			}
 		}
 	}
 	exe, _ := os.Executable()
 	execDir := filepath.Dir(exe)
 	for _, p := range relPaths {
-		fullPath := filepath.Join(execDir, p)
-		if _, err := os.Stat(fullPath); err == nil {
-			return fullPath
+		if !filepath.IsAbs(p) {
+			fullPath := filepath.Join(execDir, p)
+			if _, err := os.Stat(fullPath); err == nil {
+				return fullPath
+			}
 		}
 	}
 	return ""
@@ -59,7 +71,6 @@ func playSound(soundPath string) {
 	if soundPath == "" {
 		return
 	}
-
 	f, err := os.Open(soundPath)
 	if err != nil {
 		return
@@ -77,29 +88,42 @@ func playSound(soundPath string) {
 			speakerReady = true
 		}
 	})
-
 	if !speakerReady {
 		return
 	}
 
 	speaker.Clear()
-
 	done := make(chan bool)
 	speaker.Play(beep.Seq(streamer, beep.Callback(func() {
 		done <- true
 	})))
-
 	<-done
 }
 
-func sendNotification(title, message string) {
-	appDataDir := getAppDataDir()
-	notifFile := filepath.Join(appDataDir, "notif.txt")
-	tempFile := notifFile + ".tmp"
+func sendNativeNotification(title, message, iconPath string) {
+	switch runtime.GOOS {
+	case "linux":
+		args := []string{"-u", "critical", "-a", "Todoin App"}
+		if iconPath != "" {
+			args = append(args, "-i", iconPath)
+		}
+		args = append(args, title, message)
+		exec.Command("notify-send", args...).Run()
 
-	content := fmt.Sprintf("%s|%s", title, message)
-	if err := os.WriteFile(tempFile, []byte(content), 0644); err == nil {
-		os.Rename(tempFile, notifFile)
+	case "darwin":
+		script := fmt.Sprintf(`display notification "%s" with title "%s"`, message, title)
+		exec.Command("osascript", "-e", script).Run()
+
+	case "windows":
+		ps := fmt.Sprintf(`
+		[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+		$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+		$n = $t.GetElementsByTagName("text")
+		$n.Item(0).AppendChild($t.CreateTextNode("%s")) | Out-Null
+		$n.Item(1).AppendChild($t.CreateTextNode("%s")) | Out-Null
+		[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Todoin App").Show([Windows.UI.Notifications.ToastNotification]::new($t))
+		`, title, message)
+		exec.Command("powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps).Run()
 	}
 }
 
@@ -110,14 +134,20 @@ func main() {
 
 	appDataDir := getAppDataDir()
 
-	soundPaths := []string{
-		filepath.Join("assets", "sounds", "alarm.mp3"),
+	soundPath := findFile([]string{
 		filepath.Join("sounds", "alarm.mp3"),
-		filepath.Join("data", "flutter_assets", "sounds", "alarm.mp3"),
+		filepath.Join("assets", "sounds", "alarm.mp3"),
 		filepath.Join("..", "frontend", "assets", "sounds", "alarm.mp3"),
-		filepath.Join("..", "Frameworks", "App.framework", "Resources", "flutter_assets", "sounds", "alarm.mp3"),
-	}
-	soundPath := findFile(soundPaths)
+		"/opt/todoin-app/app/assets/sounds/alarm.mp3",
+	})
+
+	iconPath := findFile([]string{
+		"icon.png",
+		filepath.Join("assets", "icon.png"),
+		filepath.Join("..", "frontend", "assets", "icon.png"),
+		"/usr/share/icons/hicolor/256x256/apps/todoin-app.png",
+		"/opt/todoin-app/app/assets/icon.png",
+	})
 
 	notified1h := make(map[int]bool)
 	notifiedDue := make(map[int]bool)
@@ -155,19 +185,17 @@ func main() {
 					diffSeconds := deadline.Sub(now).Seconds()
 					localTime := deadline.Local().Format("15:04")
 
-					// ALARM 1: Kurang 1 Jam
 					if diffSeconds >= 3300 && diffSeconds <= 3600 && !notified1h[id] {
 						notified1h[id] = true
 						msg := fmt.Sprintf("Tugas '%s' akan jatuh tempo pukul %s.", title, localTime)
-						go sendNotification("⏳ Pengingat Deadline", msg)
+						go sendNativeNotification("⏳ Pengingat Deadline", msg, iconPath)
 						go playSound(soundPath)
 					}
 
-					// ALARM 2: Tepat Waktu
 					if diffSeconds >= -60 && diffSeconds <= 30 && !notifiedDue[id] {
 						notifiedDue[id] = true
 						msg := fmt.Sprintf("Tugas '%s' sudah melewati batas waktu.", title)
-						go sendNotification("Waktu Deadline Tiba!", msg)
+						go sendNativeNotification("🚨 Waktu Deadline Tiba!", msg, iconPath)
 						go playSound(soundPath)
 					}
 				}
