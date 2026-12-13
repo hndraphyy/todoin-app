@@ -5,6 +5,7 @@ import sys
 import time
 import flet as ft
 from src.components.sidebar import ModernSidebar
+from src.utils.user_prefs import load_prefs, save_prefs
 from src.utils.localization import L10n
 from src.utils.theme import APP_DARK_THEME, APP_THEME, ThemeManager
 from src.views.dashboard_view import DashboardView
@@ -140,6 +141,8 @@ def start_alarm_daemon():
 def main(page: ft.Page):
     start_backend()
     start_alarm_daemon()
+    prefs = load_prefs()
+    L10n.set_lang(prefs["lang"])
 
     page.title = "Todoin App"
     page.window.icon = "icon.png"
@@ -155,7 +158,7 @@ def main(page: ft.Page):
 
     page.theme = APP_THEME
     page.dark_theme = APP_DARK_THEME
-    page.theme_mode = ft.ThemeMode.LIGHT
+    page.theme_mode = ft.ThemeMode.DARK if prefs["dark_mode"] else ft.ThemeMode.LIGHT
 
     content_area = ft.Container(expand=True, padding=20)
     current_page_index = 0
@@ -163,10 +166,12 @@ def main(page: ft.Page):
 
     def change_language(lang_code):
         L10n.set_lang(lang_code)
+        save_prefs(lang=lang_code)
         page.pubsub.send_all("lang_changed")
 
     def change_theme(is_dark):
         page.theme_mode = ft.ThemeMode.DARK if is_dark else ft.ThemeMode.LIGHT
+        save_prefs(dark_mode=is_dark)
         page.pubsub.send_all("theme_changed")
 
     def on_menu_click(index):
@@ -198,7 +203,9 @@ def main(page: ft.Page):
         ThemeManager.set_mode(is_dark)
         page.bgcolor = ThemeManager.get_color("bg_primary")
         sidebar = ModernSidebar(
-            on_change_page=on_menu_click, on_exit_app=on_exit_click, active_index=current_page_index,
+            on_change_page=on_menu_click,
+            on_exit_app=on_exit_click,
+            active_index=current_page_index,
         )
 
         if current_page_index == 0:

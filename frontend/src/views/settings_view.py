@@ -29,6 +29,7 @@ class SettingsView(ft.Container):
             width=300,
             border_radius=8,
             border_color=ThemeManager.get_color("border"),
+            # on_change=lambda e: self.on_language_change(e.control.value),
         )
 
         # Toggle Switch Tema
