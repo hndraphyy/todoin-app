@@ -188,14 +188,14 @@ func main() {
 					if diffSeconds >= 3300 && diffSeconds <= 3600 && !notified1h[id] {
 						notified1h[id] = true
 						msg := fmt.Sprintf("Tugas '%s' akan jatuh tempo pukul %s.", title, localTime)
-						go sendNativeNotification("⏳ Pengingat Deadline", msg, iconPath)
+						go sendNativeNotification("Pengingat Deadline", msg, iconPath)
 						go playSound(soundPath)
 					}
 
 					if diffSeconds >= -60 && diffSeconds <= 30 && !notifiedDue[id] {
 						notifiedDue[id] = true
 						msg := fmt.Sprintf("Tugas '%s' sudah melewati batas waktu.", title)
-						go sendNativeNotification("🚨 Waktu Deadline Tiba!", msg, iconPath)
+						go sendNativeNotification("Waktu Deadline Tiba!", msg, iconPath)
 						go playSound(soundPath)
 					}
 				}
