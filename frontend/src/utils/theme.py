@@ -16,7 +16,7 @@ LIGHT_THEME = {
 
 DARK_THEME = {
     "bg_primary": "#191919",
-    "card_bg": "#2D2D2D",
+    "card_bg": "#212121",
     "text_main": "#FFFFFF",
     "text_gray": "#B0B0B0",
     "border": "#333333",

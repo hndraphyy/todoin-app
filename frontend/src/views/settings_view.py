@@ -23,7 +23,7 @@ class SettingsView(ft.Container):
     ):
         super().__init__()
         self.expand = True
-        self.padding = 20
+        self.padding = 10
 
         self.on_language_change = on_language_change
         self.on_theme_change = on_theme_change
@@ -71,7 +71,7 @@ class SettingsView(ft.Container):
         accent = ThemeManager.get_color("primary")
 
         self.lang_dropdown = ft.Dropdown(
-            label=L10n.get("settings", "language"),
+            # label=L10n.get("settings", "language"),
             options=[
                 ft.DropdownOption(key="en", text="English (EN)"),
                 ft.DropdownOption(key="id", text="Bahasa Indonesia (ID)"),
@@ -190,7 +190,7 @@ class SettingsView(ft.Container):
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=8)),
             on_click=self.save_settings,
         )
-        return ft.Container(content=save_btn, padding=ft.Padding.only(top=8))
+        return ft.Container(content=save_btn, padding=ft.Padding.only(top=30))
 
     def _build_settings_card(self) -> ft.Control:
         return ft.Container(
