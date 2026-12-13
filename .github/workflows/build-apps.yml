@@ -14,88 +14,87 @@ jobs:
       matrix:
         include:
           - target: linux
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
             backend_name: todon-backend
-            alarm_name: alarm_daemon
+            alarm_name: todoin-alarm
             flet_target: linux
+            go_ldflags: "-s -w"
           - target: windows
             runner: windows-latest
             backend_name: todon-backend.exe
-            alarm_name: alarm_daemon.exe
+            alarm_name: todoin-alarm.exe
             flet_target: windows
+            go_ldflags: "-s -w -H=windowsgui"
           - target: macos
             runner: macos-latest
             backend_name: todon-backend
-            alarm_name: alarm_daemon
+            alarm_name: todoin-alarm
             flet_target: macos
+            go_ldflags: "-s -w"
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 0. INSTAL DEPENDENSI SYSTEM KHUSUS LINUX (WAJIB UNTUK FLET BUILD LINUX)
       - name: Install Linux System Dependencies
         if: matrix.target == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libasound2-dev
 
-      # 1. COMPILE BACKEND GOLANG
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: "1.22"
           cache-dependency-path: backend/go.sum
 
-      - name: Build Go Backend
+      - name: Build Go Backend & Alarm
         shell: bash
+        env:
+          CGO_ENABLED: "1"
+          GOAMD64: "v1"
         run: |
           cd backend
           go mod tidy
-          # Tambahkan -ldflags="-s -w" agar ukuran binary lebih ramping
-          go build -ldflags="-s -w" -o ${{ matrix.backend_name }} main.go
-          mkdir -p ../frontend/assets
+
+          go build -ldflags="${{ matrix.go_ldflags }}" -o ${{ matrix.backend_name }} main.go
           cp ${{ matrix.backend_name }} ../frontend/assets/
 
-      # 2. COMPILE ALARM DAEMON & SIAPKAN PYTHON
+          go build -ldflags="${{ matrix.go_ldflags }}" -o ${{ matrix.alarm_name }} alarm.go
+          cp ${{ matrix.alarm_name }} ../frontend/assets/
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Dependencies
+      - name: Install Flet Dependencies
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller desktop-notifier playsound3
           if [ -f frontend/requirements.txt ]; then
             pip install -r frontend/requirements.txt
           else
-            pip install flet flet-charts
+            pip install flet flet-charts desktop-notifier
           fi
 
-      - name: Build Alarm Daemon & Copy to Assets
-        shell: bash
-        run: |
-          # --noconsole mencegah jendela hitam CMD muncul di Windows
-          pyinstaller --onefile --noconsole alarm_daemon.py
-          cp dist/${{ matrix.alarm_name }} frontend/assets/
-
-      # 3. BUILD APLIKASI FLET
       - name: Build Flet App
         id: flet_build
         uses: flet-dev/flet-build-action@v1
         with:
           target: ${{ matrix.flet_target }}
           working-directory: frontend
-          args: --project "Todoin App" --product "Todoin App"
 
-      # 4. UPLOAD ARTIFACT HASIL BUILD
       - name: Upload Flet App Bundle
         uses: actions/upload-artifact@v4
         with:
           name: Todoin-App-${{ matrix.target }}
-          path: |
-            ${{ steps.flet_build.outputs.archive-path }}
-            frontend/build/${{ matrix.flet_target }}/**
-          if-no-files-found: warn
+          path: ${{ steps.flet_build.outputs.archive-path }}
+          if-no-files-found: error
+
+      - name: Upload Alarm Daemon
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alarm-Daemon-${{ matrix.target }}
+          path: backend/${{ matrix.alarm_name }}
+          if-no-files-found: error
