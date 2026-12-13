@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"https://github.com"
-	"https://github.com"
-	"https://github.com"
-	_ "https://github.com"
+	"github.com/gopxl/beep/v2"
+	"github.com/gopxl/beep/v2/mp3"
+	"github.com/gopxl/beep/v2/speaker"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 var instanceLock net.Listener
