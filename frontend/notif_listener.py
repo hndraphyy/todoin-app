@@ -2,11 +2,15 @@ import asyncio
 import os
 from pathlib import Path
 import sys
-from desktop_notifier import DesktopNotifier, Icon, Urgency
+
+try:
+    from desktop_notifier import DesktopNotifier, Icon, Urgency
+    HAS_NOTIFIER = True
+except ImportError:
+    HAS_NOTIFIER = False
 
 APP_DATA_DIR = os.path.join(os.path.expanduser("~"), ".todoin-app")
 NOTIF_FILE = os.path.join(APP_DATA_DIR, "notif.txt")
-
 
 def get_icon_path():
     exec_dir = os.path.dirname(os.path.abspath(sys.executable))
@@ -28,8 +32,10 @@ def get_icon_path():
     ]
     return next((p for p in possible_paths if os.path.exists(p)), None)
 
-
 async def main():
+    if not HAS_NOTIFIER:
+        return
+
     os.makedirs(APP_DATA_DIR, exist_ok=True)
     icon_file = get_icon_path()
     app_icon = Icon(path=Path(icon_file).resolve()) if icon_file else None
@@ -37,7 +43,6 @@ async def main():
     try:
         notifier = DesktopNotifier(app_name="Todoin App", app_icon=app_icon)
     except Exception:
-        # Fallback jika environment Linux/Windows tertentu tidak mendukung app_icon
         notifier = DesktopNotifier(app_name="Todoin App")
 
     while True:
@@ -63,7 +68,6 @@ async def main():
                 pass
 
         await asyncio.sleep(1)
-
 
 if __name__ == "__main__":
     asyncio.run(main())
