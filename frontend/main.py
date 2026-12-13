@@ -198,7 +198,7 @@ def main(page: ft.Page):
         ThemeManager.set_mode(is_dark)
         page.bgcolor = ThemeManager.get_color("bg_primary")
         sidebar = ModernSidebar(
-            on_change_page=on_menu_click, on_exit_app=on_exit_click
+            on_change_page=on_menu_click, on_exit_app=on_exit_click, active_index=current_page_index,
         )
 
         if current_page_index == 0:

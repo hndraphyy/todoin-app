@@ -4,8 +4,9 @@ from src.components.sidebar.nav_item import NavItem
 from src.utils.localization import L10n
 
 class ModernSidebar(ft.Container):
-    def __init__(self, on_change_page, on_exit_app):
+    def __init__(self, on_change_page, on_exit_app, active_index=0):
         super().__init__()
+        self.active_index = active_index
 
         self.gradient = ft.LinearGradient(
             begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
@@ -27,7 +28,7 @@ class ModernSidebar(ft.Container):
         self.nav_items = []
         
         for i, (icon, text) in enumerate(self.menu_data):
-            item = NavItem(icon=icon, text=text, index=i, on_click=self.change_page, is_active=(i == 0))
+            item = NavItem(icon=icon, text=text, index=i, on_click=self.change_page, is_active=(i == self.active_index))
             self.nav_items.append(item)
 
         self.btn_exit = NavItem(
