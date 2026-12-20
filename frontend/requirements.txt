@@ -1,0 +1,3 @@
+flet
+flet-charts
+desktop-notifier

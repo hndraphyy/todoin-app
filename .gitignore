@@ -5,6 +5,8 @@ frontend/venv/
 frontend/__pycache__/
 frontend/*.pyc
 frontend/.env
+__pycache__/
+*.pyc
 
 # ==========================================
 # BACKEND (Golang)
@@ -32,3 +34,12 @@ backend/*.db
 
 # IDE / Editor
 .vscode/
+
+# ==========================================
+# BUILD ARTIFACTS (Jangan di-push ke GitHub!)
+# ==========================================
+build/
+dist/
+*.spec
+frontend/build/
+frontend/dist/

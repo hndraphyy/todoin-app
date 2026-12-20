@@ -1,0 +1,19 @@
+[project]
+name = "todoin-app"
+version = "1.0.0"
+description = "Aplikasi Todo List Desktop"
+dependencies = [
+    "flet-charts",
+    "requests",
+    "python-dotenv"
+]
+
+[tool.flet]
+org = "com.ydsthndra"
+product = "Todoin App"
+company = "Todoin"
+copyright = "Copyright (C) 2026"
+icon = "assets/icon.png"
+
+[tool.flet.app]
+include = [".env"]
